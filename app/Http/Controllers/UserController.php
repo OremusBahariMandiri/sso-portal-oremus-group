@@ -22,7 +22,7 @@ class UserController extends Controller
                        ->orWhere('name', 'like', "%{$search}%");
                 });
             })
-            ->orderBy('name')
+            ->orderBy('IdKode')
             ->paginate(15)
             ->withQueryString();
 
