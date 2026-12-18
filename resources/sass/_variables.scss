@@ -1,0 +1,71 @@
+// =========================================================
+// Oremus Group — SSO Portal Theme (Modern SaaS, light canvas)
+// Palette: Bordo #6C151E / Green #0F3D3A / Cream #F5DABF
+// =========================================================
+
+$bordo: #6C151E;
+$green: #0F3D3A;
+$cream: #F5DABF;
+
+$green-900: #0A2B29;
+$green-700: #123F3B;
+$green-600: #1A4F49;
+$bordo-700: #551019;
+$bordo-100: mix($bordo, #fff, 10%);
+
+$ink: $green-900;
+
+// --- Semantic ---
+$primary:   $bordo;
+$secondary: $green;
+$success:   $green;
+$info:      mix($green, #fff, 55%);
+$warning:   mix($bordo, $cream, 35%);
+$danger:    $bordo;
+$light:     #fff;
+$dark:      $green-900;
+
+// --- Surfaces (putih diperbolehkan, cream sbg aksen hangat) ---
+$body-bg:    mix($cream, #fff, 22%);
+$body-color: $ink;
+
+$border-color: rgba($ink, .1);
+
+$card-bg:           #fff;
+$card-border-color: rgba($ink, .07);
+$card-cap-bg:        transparent;
+$card-color:         $ink;
+
+$link-color:       $bordo;
+$link-hover-color: $bordo-700;
+$link-decoration:  none;
+
+// --- Radius & shadow (lembut, modern) ---
+$border-radius:      .9rem;
+$border-radius-lg:   1.25rem;
+$border-radius-sm:   .6rem;
+$border-radius-pill: 50rem;
+
+$box-shadow-sm: 0 1px 3px rgba($ink, .06);
+$box-shadow:    0 10px 30px rgba($ink, .08);
+$box-shadow-lg: 0 24px 60px rgba($ink, .14);
+
+// --- Typography ---
+$font-family-sans-serif: 'Inter', 'Segoe UI', sans-serif;
+$headings-font-family:   'Inter', sans-serif;
+$headings-font-weight:   700;
+$headings-color:         $ink;
+$font-size-base: .9375rem;
+$line-height-base: 1.6;
+
+// --- Forms ---
+$input-bg:                 #fff;
+$input-color:               $ink;
+$input-border-color:        rgba($ink, .14);
+$input-focus-border-color:  $bordo;
+$input-focus-box-shadow:    0 0 0 .2rem rgba($bordo, .15);
+$input-placeholder-color:   rgba($ink, .4);
+
+// --- Table ---
+$table-border-color: rgba($ink, .08);
+$table-color: $ink;

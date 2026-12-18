@@ -1,0 +1,573 @@
+// =========================================================
+// Oremus SSO — Modern SaaS layout (sidebar + topbar)
+// =========================================================
+
+html, body {
+    min-height: 100%;
+}
+
+body {
+    background-color: $body-bg;
+}
+
+a { transition: color .15s ease; }
+
+// ---------------------------------------------------------
+// APP SHELL
+// ---------------------------------------------------------
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background-color: $green-900;
+    color: rgba($cream, .8);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.sidebar-brand {
+    padding: 1.5rem 1.5rem 1rem;
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: $cream;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.sidebar-brand .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background-color: $bordo;
+    flex-shrink: 0;
+}
+
+.sidebar-nav {
+    flex: 1;
+    padding: .5rem .9rem;
+    overflow-y: auto;
+}
+
+.sidebar-section-label {
+    text-transform: uppercase;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+    color: rgba($cream, .4);
+    padding: 1rem .6rem .4rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .6rem .75rem;
+    border-radius: $border-radius-sm;
+    color: rgba($cream, .72);
+    font-weight: 500;
+    font-size: .9rem;
+    margin-bottom: .15rem;
+    text-decoration: none;
+}
+
+.sidebar-link i { font-size: 1.05rem; width: 20px; text-align: center; }
+
+.sidebar-link:hover {
+    background-color: rgba($cream, .07);
+    color: $cream;
+}
+
+.sidebar-link.active {
+    background-color: $bordo;
+    color: #fff;
+}
+
+.sidebar-footer {
+    padding: 1rem;
+    border-top: 1px solid rgba($cream, .1);
+}
+
+.sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .5rem .25rem;
+}
+
+.sidebar-user .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background-color: $bordo;
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: .85rem;
+    flex-shrink: 0;
+}
+
+.sidebar-user .meta { overflow: hidden; }
+.sidebar-user .meta .name { color: $cream; font-weight: 600; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sidebar-user .meta .nrk { color: rgba($cream, .5); font-size: .75rem; }
+
+.sidebar-logout-form button {
+    width: 100%;
+    margin-top: .6rem;
+    background: transparent;
+    border: 1px solid rgba($cream, .18);
+    color: rgba($cream, .75);
+    border-radius: $border-radius-sm;
+    padding: .45rem;
+    font-size: .82rem;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: .4rem;
+}
+
+.sidebar-logout-form button:hover {
+    border-color: $bordo;
+    color: $cream;
+    background-color: rgba($bordo, .25);
+}
+
+// ---------------------------------------------------------
+// MAIN AREA
+// ---------------------------------------------------------
+.app-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    background-color: #fff;
+    border-bottom: 1px solid rgba($ink, .07);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.topbar-title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: $ink;
+}
+
+.topbar-toggle {
+    display: none;
+    background: transparent;
+    border: 0;
+    font-size: 1.4rem;
+    color: $ink;
+}
+
+.content {
+    padding: 2rem;
+    flex: 1;
+}
+
+@media (max-width: 900px) {
+    .sidebar { position: fixed; left: -280px; z-index: 1050; transition: left .2s ease; box-shadow: $box-shadow-lg; }
+    .sidebar.is-open { left: 0; }
+    .topbar-toggle { display: inline-flex; align-items: center; }
+    .content { padding: 1.25rem; }
+}
+
+// ---------------------------------------------------------
+// CARDS
+// ---------------------------------------------------------
+.card {
+    box-shadow: $box-shadow-sm;
+    transition: box-shadow .15s ease, transform .15s ease;
+}
+
+.card.card-hover:hover {
+    box-shadow: $box-shadow;
+    transform: translateY(-2px);
+}
+
+.card-header {
+    font-weight: 600;
+    font-size: .85rem;
+    color: $ink;
+    background-color: #fff;
+    border-bottom: 1px solid $card-border-color;
+}
+
+// ---------------------------------------------------------
+// BUTTONS
+// ---------------------------------------------------------
+.btn {
+    font-weight: 600;
+    font-size: .875rem;
+    border-radius: $border-radius-sm;
+}
+
+.btn-primary { color: #fff; }
+.btn-primary:hover, .btn-primary:focus { background-color: $bordo-700; border-color: $bordo-700; color: #fff; }
+
+// ---------------------------------------------------------
+// TABLES
+// ---------------------------------------------------------
+.table { --bs-table-bg: transparent; color: $ink; vertical-align: middle; }
+
+.table thead th {
+    text-transform: uppercase;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    color: rgba($ink, .5);
+    border-bottom: 2px solid rgba($ink, .08);
+    background-color: transparent;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: rgba($cream, .35);
+}
+
+// ---------------------------------------------------------
+// CHIPS (pengganti badge Bootstrap biasa — gaya SaaS modern)
+// ---------------------------------------------------------
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .3rem .7rem;
+    border-radius: $border-radius-pill;
+    font-size: .74rem;
+    font-weight: 600;
+}
+
+.chip::before {
+    content: '';
+    width: 6px; height: 6px; border-radius: 50%;
+    background-color: currentColor;
+}
+
+.chip-success { background-color: rgba($green, .1); color: $green; }
+.chip-danger  { background-color: rgba($bordo, .1); color: $bordo; }
+.chip-muted   { background-color: rgba($ink, .07); color: rgba($ink, .55); }
+
+// ---------------------------------------------------------
+// LOGIN (split screen)
+// ---------------------------------------------------------
+.auth-wrapper {
+    min-height: 100vh;
+    display: flex;
+}
+
+.auth-panel {
+    flex: 1;
+    background-color: $green-900;
+    color: $cream;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-panel::after {
+    content: '';
+    position: absolute;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background-color: rgba($bordo, .35);
+    right: -140px;
+    bottom: -140px;
+}
+
+.auth-panel .panel-brand {
+    font-weight: 800;
+    font-size: 1.4rem;
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.auth-panel .panel-brand .dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    background-color: $bordo;
+}
+
+.auth-panel h2 {
+    color: $cream;
+    font-size: 2rem;
+    max-width: 420px;
+    position: relative;
+    z-index: 1;
+}
+
+.auth-panel p {
+    color: rgba($cream, .65);
+    max-width: 380px;
+    position: relative;
+    z-index: 1;
+}
+
+.auth-form-side {
+    width: 460px;
+    flex-shrink: 0;
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+}
+
+.auth-form-inner { width: 100%; max-width: 320px; }
+
+.auth-form-inner h3 { font-size: 1.4rem; margin-bottom: .25rem; }
+.auth-form-inner .subtitle { color: rgba($ink, .55); font-size: .875rem; margin-bottom: 2rem; }
+
+@media (max-width: 860px) {
+    .auth-panel { display: none; }
+    .auth-form-side { width: 100%; padding: 2rem 1.5rem; }
+}
+
+// ---------------------------------------------------------
+// DASHBOARD
+// ---------------------------------------------------------
+.stat-card {
+    border-radius: $border-radius-lg;
+    padding: 1.5rem;
+    background-color: #fff;
+    box-shadow: $box-shadow-sm;
+    border-left: 4px solid $bordo;
+}
+
+.stat-card .stat-label { font-size: .78rem; font-weight: 600; color: rgba($ink, .55); }
+.stat-card .stat-value { font-weight: 800; font-size: 2rem; color: $ink; margin-top: .25rem; }
+
+.stat-card.tone-green  { border-left-color: $green; }
+.stat-card.tone-cream  { border-left-color: mix($cream, $ink, 55%); }
+.stat-card.tone-dark   { border-left-color: $green-900; }
+
+.app-tile {
+    background-color: #fff;
+    border: 1px solid rgba($ink, .07);
+    border-radius: $border-radius-lg;
+    padding: 1.75rem 1.25rem;
+    text-align: center;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    box-shadow: $box-shadow-sm;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.app-tile:hover { transform: translateY(-4px); box-shadow: $box-shadow; }
+.app-tile.is-denied { opacity: .55; box-shadow: none; }
+
+.app-tile .app-icon {
+    width: 52px; height: 52px;
+    border-radius: $border-radius;
+    background-color: rgba($bordo, .1);
+    color: $bordo;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin: 0 auto 1rem;
+}
+
+.app-tile.is-denied .app-icon { background-color: rgba($ink, .07); color: rgba($ink, .4); }
+
+.app-tile h6 { font-weight: 600; margin-bottom: 1rem; }
+
+.section-label {
+    text-transform: uppercase;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: rgba($ink, .5);
+}
+
+// ---------------------------------------------------------
+// PLAIN SHELL (dashboard user biasa — tanpa sidebar)
+// ---------------------------------------------------------
+.plain-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.plain-topbar {
+    background-color: #fff;
+    border-bottom: 1px solid rgba($ink, .07);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.plain-brand {
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: $ink;
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+}
+
+.plain-brand .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background-color: $bordo;
+}
+
+.plain-user {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    text-decoration: none;
+    color: $ink;
+    font-weight: 600;
+    font-size: .9rem;
+}
+
+.plain-user .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background-color: $bordo;
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: .8rem;
+}
+
+.plain-content {
+    flex: 1;
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem;
+}
+
+@media (max-width: 600px) {
+    .plain-topbar { padding: 1rem 1.25rem; }
+    .plain-content { padding: 1.5rem 1.25rem; }
+}
+
+// ---------------------------------------------------------
+// WELCOME BANNER (dashboard user biasa)
+// ---------------------------------------------------------
+.welcome-banner {
+    background-color: $green-900;
+    border-radius: $border-radius-lg;
+    padding: 1.75rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.welcome-banner::after {
+    content: '';
+    position: absolute;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background-color: rgba($bordo, .35);
+    right: -70px;
+    top: -90px;
+}
+
+.welcome-avatar {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background-color: $bordo;
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.welcome-text { position: relative; z-index: 1; min-width: 0; }
+
+.welcome-greeting {
+    color: rgba($cream, .65);
+    font-size: .85rem;
+    font-weight: 500;
+    margin-bottom: .1rem;
+}
+
+.welcome-name {
+    color: $cream;
+    font-weight: 700;
+    margin-bottom: .6rem;
+}
+
+.welcome-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem 1.25rem;
+}
+
+.welcome-meta span {
+    color: rgba($cream, .75);
+    font-size: .82rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.welcome-meta i { color: rgba($cream, .5); }
+
+@media (max-width: 576px) {
+    .welcome-banner { flex-direction: column; align-items: flex-start; text-align: left; }
+}
+
+// ---------------------------------------------------------
+// APP TILE (versi rapi)
+// ---------------------------------------------------------
+.app-tile {
+    align-items: center;
+}
+
+.app-tile .app-name {
+    font-size: .95rem;
+    font-weight: 600;
+    color: $ink;
+    margin-bottom: .5rem;
+    min-height: 1.3em;
+}
+
+.app-tile .chip { margin-top: 0; }
+
+.denied-section {
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba($ink, .08);
+}
+
+// ---------------------------------------------------------
+// EMPTY STATE
+// ---------------------------------------------------------
+.empty-state {
+    text-align: center;
+    padding: 3.5rem 1.5rem;
+    background-color: #fff;
+    border: 1px dashed rgba($ink, .15);
+    border-radius: $border-radius-lg;
+}
+
+.empty-state-icon {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background-color: rgba($ink, .06);
+    color: rgba($ink, .4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin: 0 auto 1rem;
+}

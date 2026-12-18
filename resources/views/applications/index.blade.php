@@ -1,0 +1,48 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Master Aplikasi</h3>
+    <a href="{{ route('applications.create') }}" class="btn btn-primary">+ Tambah Aplikasi</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr>
+                    <th>Kode</th>
+                    <th>Nama Aplikasi</th>
+                    <th>Base URL</th>
+                    <th>DB Host</th>
+                    <th>Status</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($applications as $app)
+                <tr>
+                    <td>{{ $app->code }}</td>
+                    <td>{{ $app->name }}</td>
+                    <td><a href="{{ $app->base_url }}" target="_blank">{{ $app->base_url }}</a></td>
+                    <td>{{ $app->db_host }}</td>
+                    <td>
+                        <span class="chip {{ $app->is_active ? 'chip-success' : 'chip-muted' }}">{{ $app->is_active ? 'Aktif' : 'Nonaktif' }}</span>
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ route('applications.edit', $app) }}" class="btn btn-sm btn-outline-secondary">Ubah</a>
+                        <form action="{{ route('applications.destroy', $app) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus aplikasi ini?')">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                @empty
+                <tr><td colspan="6" class="text-center text-muted">Belum ada aplikasi terdaftar.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="mt-3">{{ $applications->links() }}</div>
+@endsection
