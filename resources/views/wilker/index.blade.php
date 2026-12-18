@@ -11,6 +11,7 @@
         <table class="table table-striped mb-0">
             <thead>
                 <tr>
+                    <th style="width:50px">No</th>
                     <th>Kode</th>
                     <th>Nama Wilker</th>
                     <th>Jumlah Unit Kerja</th>
@@ -21,6 +22,7 @@
             <tbody>
                 @forelse ($wilker as $w)
                 <tr>
+                    <td>{{ $wilker->firstItem() + $loop->index }}</td>
                     <td>{{ $w->code }}</td>
                     <td>{{ $w->name }}</td>
                     <td><a href="{{ route('unit-kerja.index') }}">{{ $w->unit_kerja_count }} unit</a></td>
@@ -36,7 +38,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="5" class="text-center text-muted">Belum ada data wilker.</td></tr>
+                <tr><td colspan="6" class="text-center text-muted">Belum ada data wilker.</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -11,6 +11,7 @@
         <table class="table table-striped mb-0">
             <thead>
                 <tr>
+                    <th style="width:50px">No</th>
                     <th>Kode</th>
                     <th>Nama Unit Kerja</th>
                     <th>Wilker</th>
@@ -21,6 +22,7 @@
             <tbody>
                 @forelse ($unitKerja as $u)
                 <tr>
+                    <td>{{ $unitKerja->firstItem() + $loop->index }}</td>
                     <td>{{ $u->code }}</td>
                     <td>{{ $u->name }}</td>
                     <td>{{ $u->wilker->name ?? '-' }}</td>
@@ -36,7 +38,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="5" class="text-center text-muted">Belum ada data unit kerja.</td></tr>
+                <tr><td colspan="6" class="text-center text-muted">Belum ada data unit kerja.</td></tr>
                 @endforelse
             </tbody>
         </table>

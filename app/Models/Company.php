@@ -12,27 +12,17 @@ class Company extends Model
     protected $table = 'a01_companies';
 
     protected $fillable = [
-        'IdKode', 'NamaPrsh', 'AlamatPrsh', 'TelpPrsh', 'TelpPrsh2',
+        'IdKode', 'NamaPrsh', 'SingkatanPrsh', 'AlamatPrsh', 'TelpPrsh', 'TelpPrsh2',
         'EmailPrsh', 'EmailPrsh2', 'WebPrsh', 'TglBerdiri',
         'BidangUsh', 'IzinUsh', 'GolonganUsh',
         'DirekturUtm', 'Direktur', 'KomisarisUtm', 'Komisaris',
-        'parent_company_id', 'is_active', 'created_by', 'updated_by',
+        'is_active', 'created_by', 'updated_by',
     ];
 
     protected $casts = [
         'TglBerdiri' => 'date',
         'is_active' => 'boolean',
     ];
-
-    public function parent()
-    {
-        return $this->belongsTo(Company::class, 'parent_company_id');
-    }
-
-    public function children()
-    {
-        return $this->hasMany(Company::class, 'parent_company_id');
-    }
 
     public function departments()
     {

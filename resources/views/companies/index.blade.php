@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('title', 'Master Perusahaan')
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -11,9 +12,10 @@
         <table class="table table-striped mb-0">
             <thead>
                 <tr>
+                    <th style="width:50px">No</th>
                     <th>Kode</th>
                     <th>Nama Perusahaan</th>
-                    <th>Induk</th>
+                    <th>Singkatan</th>
                     <th>Telp</th>
                     <th>Status</th>
                     <th class="text-end">Aksi</th>
@@ -22,9 +24,10 @@
             <tbody>
                 @forelse ($companies as $company)
                 <tr>
+                    <td>{{ $companies->firstItem() + $loop->index }}</td>
                     <td>{{ $company->IdKode }}</td>
                     <td>{{ $company->NamaPrsh }}</td>
-                    <td>{{ $company->parent->NamaPrsh ?? '-' }}</td>
+                    <td>{{ $company->SingkatanPrsh ?? '-' }}</td>
                     <td>{{ $company->TelpPrsh }}</td>
                     <td>
                         <span class="chip {{ $company->is_active ? 'chip-success' : 'chip-muted' }}">{{ $company->is_active ? 'Aktif' : 'Nonaktif' }}</span>
@@ -38,7 +41,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="text-center text-muted">Belum ada data perusahaan.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted">Belum ada data perusahaan.</td></tr>
                 @endforelse
             </tbody>
         </table>

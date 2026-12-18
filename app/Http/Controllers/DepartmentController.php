@@ -10,7 +10,7 @@ class DepartmentController extends Controller
 {
     public function index()
     {
-        $departments = Department::with('company')->orderBy('name')->paginate(15);
+        $departments = Department::with('company')->orderBy('code')->paginate(15);
         return view('departments.index', compact('departments'));
     }
 
