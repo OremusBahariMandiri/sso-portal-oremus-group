@@ -98,7 +98,7 @@ class UserController extends Controller
 
     private function validated(Request $request, ?int $ignoreId): array
     {
-        $passwordRule = $ignoreId ? 'nullable|string|min:8' : 'required|string|min:8';
+        $passwordRule = $ignoreId ? 'nullable|string|min:6' : 'required|string|min:6';
 
         $data = $request->validate([
             'NrkKry' => ['required', 'string', 'max:255', Rule::unique('users', 'NrkKry')->ignore($ignoreId)],
