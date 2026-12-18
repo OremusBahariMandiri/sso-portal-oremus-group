@@ -9,7 +9,7 @@ class ApplicationController extends Controller
 {
     public function index()
     {
-        $applications = Application::orderBy('name')->paginate(15);
+        $applications = Application::orderBy('code')->paginate(15);
         return view('applications.index', compact('applications'));
     }
 

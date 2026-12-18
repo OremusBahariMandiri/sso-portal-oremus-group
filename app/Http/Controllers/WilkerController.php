@@ -9,7 +9,7 @@ class WilkerController extends Controller
 {
     public function index()
     {
-        $wilker = Wilker::withCount('unitKerja')->orderBy('name')->paginate(15);
+        $wilker = Wilker::withCount('unitKerja')->orderBy('code')->paginate(15);
         return view('wilker.index', compact('wilker'));
     }
 

@@ -9,14 +9,13 @@ class CompanyController extends Controller
 {
     public function index()
     {
-        $companies = Company::orderBy('NamaPrsh')->paginate(15);
+        $companies = Company::orderBy('IdKode')->paginate(15);
         return view('companies.index', compact('companies'));
     }
 
     public function create()
     {
-        $parents = Company::orderBy('NamaPrsh')->get();
-        return view('companies.form', ['company' => new Company(), 'parents' => $parents]);
+        return view('companies.form', ['company' => new Company()]);
     }
 
     public function store(Request $request)
@@ -28,8 +27,7 @@ class CompanyController extends Controller
 
     public function edit(Company $company)
     {
-        $parents = Company::where('id', '!=', $company->id)->orderBy('NamaPrsh')->get();
-        return view('companies.form', compact('company', 'parents'));
+        return view('companies.form', compact('company'));
     }
 
     public function update(Request $request, Company $company)
@@ -50,6 +48,7 @@ class CompanyController extends Controller
         return $request->validate([
             'IdKode' => 'required|string|max:255',
             'NamaPrsh' => 'required|string|max:255',
+            'SingkatanPrsh' => 'nullable|string|max:20',
             'AlamatPrsh' => 'nullable|string',
             'TelpPrsh' => 'nullable|string|max:255',
             'TelpPrsh2' => 'nullable|string|max:255',
@@ -64,7 +63,6 @@ class CompanyController extends Controller
             'Direktur' => 'nullable|string|max:100',
             'KomisarisUtm' => 'nullable|string|max:100',
             'Komisaris' => 'nullable|string|max:100',
-            'parent_company_id' => 'nullable|exists:a01_companies,id',
             'is_active' => 'boolean',
         ]);
     }

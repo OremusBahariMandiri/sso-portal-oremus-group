@@ -10,7 +10,7 @@ class UnitKerjaController extends Controller
 {
     public function index()
     {
-        $unitKerja = UnitKerja::with('wilker')->orderBy('name')->paginate(15);
+        $unitKerja = UnitKerja::with('wilker')->orderBy('code')->paginate(15);
         return view('unit-kerja.index', compact('unitKerja'));
     }
 

@@ -20,6 +20,7 @@
         <table class="table table-striped mb-0">
             <thead>
                 <tr>
+                    <th style="width:50px">No</th>
                     <th>NRK</th>
                     <th>Nama</th>
                     <th>Email</th>
@@ -33,6 +34,7 @@
             <tbody>
                 @forelse ($users as $u)
                 <tr>
+                    <td>{{ $users->firstItem() + $loop->index }}</td>
                     <td>{{ $u->NrkKry }}</td>
                     <td>{{ $u->name }}</td>
                     <td>{{ $u->email }}</td>
@@ -59,7 +61,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="8" class="text-center text-muted">Belum ada data user.</td></tr>
+                <tr><td colspan="9" class="text-center text-muted">Belum ada data user.</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -11,6 +11,7 @@
         <table class="table table-striped mb-0">
             <thead>
                 <tr>
+                    <th style="width:50px">No</th>
                     <th>Kode</th>
                     <th>Nama Aplikasi</th>
                     <th>Base URL</th>
@@ -22,6 +23,7 @@
             <tbody>
                 @forelse ($applications as $app)
                 <tr>
+                    <td>{{ $applications->firstItem() + $loop->index }}</td>
                     <td>{{ $app->code }}</td>
                     <td>{{ $app->name }}</td>
                     <td><a href="{{ $app->base_url }}" target="_blank">{{ $app->base_url }}</a></td>
@@ -38,7 +40,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="text-center text-muted">Belum ada aplikasi terdaftar.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted">Belum ada aplikasi terdaftar.</td></tr>
                 @endforelse
             </tbody>
         </table>
