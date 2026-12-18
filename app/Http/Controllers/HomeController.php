@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Company;
-use App\Models\Department;
-use App\Models\UnitKerja;
+use App\Models\Application;
 use App\Models\UserApplicationAccess;
-use App\Models\Wilker;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class HomeController extends Controller
 {
@@ -16,14 +14,12 @@ class HomeController extends Controller
         $user = $request->user();
 
         if ($user->is_admin) {
-            $counts = [
-                'companies' => Company::count(),
-                'departments' => Department::count(),
-                'wilker' => Wilker::count(),
-                'unit_kerja' => UnitKerja::count(),
-            ];
+            // Admin otomatis punya akses ke semua aplikasi aktif (lihat AppLaunchController),
+            // jadi dashboardnya cukup menampilkan semua aplikasi aktif sebagai "dapat diakses".
+            $accessibleApps = Application::where('is_active', true)->orderBy('name')->get();
+            $deniedApps = new Collection();
 
-            return view('home', compact('counts'));
+            return view('home', compact('accessibleApps', 'deniedApps'));
         }
 
         // Non-admin: tampilkan card aplikasi yang bisa diakses
