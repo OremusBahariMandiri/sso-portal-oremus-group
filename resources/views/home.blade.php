@@ -2,32 +2,7 @@
 @section('title', 'Dashboard')
 
 @section('content')
-<div class="row mb-4 g-3">
-    <div class="col-md-3">
-        <div class="stat-card">
-            <div class="stat-label">Perusahaan</div>
-            <div class="stat-value">{{ $counts['companies'] }}</div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="stat-card tone-green">
-            <div class="stat-label">Departemen</div>
-            <div class="stat-value">{{ $counts['departments'] }}</div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="stat-card tone-cream">
-            <div class="stat-label">Wilker</div>
-            <div class="stat-value">{{ $counts['wilker'] }}</div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="stat-card tone-dark">
-            <div class="stat-label">Unit Kerja</div>
-            <div class="stat-value">{{ $counts['unit_kerja'] }}</div>
-        </div>
-    </div>
-</div>
+@include('partials.app-access-grid')
 
 <div class="card">
     <div class="card-header">Profil Saya</div>
