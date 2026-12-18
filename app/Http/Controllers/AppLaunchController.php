@@ -32,7 +32,7 @@ class AppLaunchController extends Controller
             'nrk' => $user->NrkKry,
             'name' => $user->name,
             'email' => $user->email,
-            'jabatan' => $user->JabatanKry,
+            'jabatan' => $user->department->nama_jbt ?? null,
             'iat' => now()->timestamp,
             'exp' => now()->addMinutes(2)->timestamp,
             'jti' => (string) \Illuminate\Support\Str::uuid(),
