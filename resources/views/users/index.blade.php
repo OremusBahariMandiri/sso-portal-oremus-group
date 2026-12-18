@@ -39,7 +39,7 @@
                     <td>{{ $u->name }}</td>
                     <td>{{ $u->email }}</td>
                     <td>{{ $u->company->NamaPrsh ?? '-' }}</td>
-                    <td>{{ $u->JabatanKry ?? '-' }}</td>
+                    <td>{{ $u->department->nama_jbt ?? '-' }}</td>
                     <td>
                         @if($u->is_admin)
                             <span class="chip chip-danger">Admin</span>

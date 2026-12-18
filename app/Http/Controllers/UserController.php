@@ -22,7 +22,7 @@ class UserController extends Controller
                        ->orWhere('name', 'like', "%{$search}%");
                 });
             })
-            ->orderBy('IdKode')
+            ->orderBy('NrkKry')
             ->paginate(15)
             ->withQueryString();
 
@@ -34,7 +34,7 @@ class UserController extends Controller
         return view('users.form', [
             'userItem' => new User(),
             'companies' => Company::orderBy('NamaPrsh')->get(),
-            'departments' => Department::orderBy('nama_dep')->get(),
+            'departments' => $this->departmentsForJs(),
             'wilker' => Wilker::orderBy('name')->get(),
             'unitKerjaList' => UnitKerja::orderBy('name')->get(),
         ]);
@@ -54,7 +54,7 @@ class UserController extends Controller
         return view('users.form', [
             'userItem' => $user,
             'companies' => Company::orderBy('NamaPrsh')->get(),
-            'departments' => Department::orderBy('nama_dep')->get(),
+            'departments' => $this->departmentsForJs(),
             'wilker' => Wilker::orderBy('name')->get(),
             'unitKerjaList' => UnitKerja::orderBy('name')->get(),
         ]);
@@ -86,19 +86,27 @@ class UserController extends Controller
         return redirect()->route('users.index')->with('status', 'User berhasil dihapus.');
     }
 
+    /**
+     * Daftar departemen (nama_dep + nama_jbt) untuk cascading select di form,
+     * diurutkan berdasarkan nama departemen lalu jabatan.
+     */
+    private function departmentsForJs()
+    {
+        return Department::orderBy('nama_dep')->orderBy('nama_jbt')
+            ->get(['id', 'nama_dep', 'nama_jbt']);
+    }
+
     private function validated(Request $request, ?int $ignoreId): array
     {
         $passwordRule = $ignoreId ? 'nullable|string|min:8' : 'required|string|min:8';
 
         $data = $request->validate([
-            'IdKode' => ['nullable', 'string', 'max:255', Rule::unique('users', 'IdKode')->ignore($ignoreId)],
             'NrkKry' => ['required', 'string', 'max:255', Rule::unique('users', 'NrkKry')->ignore($ignoreId)],
             'name' => 'required|string|max:255',
             'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($ignoreId)],
             'password' => $passwordRule,
             'company_id' => 'nullable|exists:a01_companies,id',
             'department_id' => 'nullable|exists:a02_departments,id',
-            'JabatanKry' => 'nullable|string|max:255',
             'wilker_id' => 'nullable|exists:a03_wilker,id',
             'unit_kerja_id' => 'nullable|exists:a04_unit_kerja,id',
             'is_admin' => 'boolean',

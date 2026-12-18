@@ -13,7 +13,6 @@ class AdminUserSeeder extends Seeder
         User::updateOrCreate(
             ['NrkKry' => '1234567890'],
             [
-                'IdKode' => 'ADM-0001',
                 'name' => 'Administrator',
                 'email' => 'admin@oremus.id',
                 'password' => Hash::make('Admin123@'),

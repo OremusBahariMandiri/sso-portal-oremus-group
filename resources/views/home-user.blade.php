@@ -14,8 +14,8 @@
         <h4 class="welcome-name">{{ Auth::user()->name }}</h4>
         <div class="welcome-meta">
             <span><i class="bi bi-person-badge"></i> {{ Auth::user()->NrkKry }}</span>
-            @if(Auth::user()->JabatanKry)
-                <span><i class="bi bi-briefcase"></i> {{ Auth::user()->JabatanKry }}</span>
+            @if(Auth::user()->department->nama_jbt ?? null)
+                <span><i class="bi bi-briefcase"></i> {{ Auth::user()->department->nama_jbt }}</span>
             @endif
             @if(Auth::user()->company)
                 <span><i class="bi bi-building"></i> {{ Auth::user()->company->NamaPrsh }}</span>

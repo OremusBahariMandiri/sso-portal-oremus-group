@@ -9,10 +9,6 @@
 
     <div class="row g-3">
         <div class="col-md-3">
-            <label class="form-label">Kode User</label>
-            <input type="text" name="IdKode" class="form-control" value="{{ old('IdKode', $userItem->IdKode) }}">
-        </div>
-        <div class="col-md-3">
             <label class="form-label">NRK</label>
             <input type="text" name="NrkKry" class="form-control" value="{{ old('NrkKry', $userItem->NrkKry) }}" required>
         </div>
@@ -20,14 +16,9 @@
             <label class="form-label">Nama Lengkap</label>
             <input type="text" name="name" class="form-control" value="{{ old('name', $userItem->name) }}" required>
         </div>
-
-        <div class="col-md-6">
+        <div class="col-md-3">
             <label class="form-label">Email</label>
             <input type="email" name="email" class="form-control" value="{{ old('email', $userItem->email) }}">
-        </div>
-        <div class="col-md-6">
-            <label class="form-label">Jabatan</label>
-            <input type="text" name="JabatanKry" class="form-control" value="{{ old('JabatanKry', $userItem->JabatanKry) }}">
         </div>
 
         <div class="col-md-6">
@@ -46,12 +37,15 @@
             </select>
         </div>
         <div class="col-md-3">
-            <label class="form-label">Departemen</label>
-            <select name="department_id" class="form-select">
+            <label class="form-label">Nama Departemen</label>
+            <select id="nama_dep_select" class="form-select">
                 <option value="">-- Pilih --</option>
-                @foreach ($departments as $d)
-                    <option value="{{ $d->id }}" {{ old('department_id', $userItem->department_id) == $d->id ? 'selected' : '' }}>{{ $d->nama_dep }}</option>
-                @endforeach
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Jabatan</label>
+            <select id="jabatan_select" name="department_id" class="form-select">
+                <option value="">-- Pilih Departemen dulu --</option>
             </select>
         </div>
         <div class="col-md-3">
@@ -63,6 +57,7 @@
                 @endforeach
             </select>
         </div>
+
         <div class="col-md-3">
             <label class="form-label">Unit Kerja</label>
             <select name="unit_kerja_id" class="form-select">
@@ -72,7 +67,6 @@
                 @endforeach
             </select>
         </div>
-
         <div class="col-md-3">
             <div class="form-check mt-4">
                 <input type="checkbox" name="is_admin" value="1" class="form-check-input" id="is_admin" {{ old('is_admin', $userItem->is_admin) ? 'checked' : '' }}>
@@ -92,4 +86,59 @@
         <a href="{{ route('users.index') }}" class="btn btn-secondary">Batal</a>
     </div>
 </form>
+
+<script>
+(function () {
+    var departments = @json($departments->map(fn($d) => ['id' => $d->id, 'nama_dep' => $d->nama_dep, 'nama_jbt' => $d->nama_jbt]));
+    var selectedDepartmentId = {{ old('department_id', $userItem->department_id) ?: 'null' }};
+
+    var namaDepSelect = document.getElementById('nama_dep_select');
+    var jabatanSelect = document.getElementById('jabatan_select');
+
+    // isi opsi nama departemen (unik)
+    var seen = {};
+    departments.forEach(function (d) {
+        if (!seen[d.nama_dep]) {
+            seen[d.nama_dep] = true;
+            var opt = document.createElement('option');
+            opt.value = d.nama_dep;
+            opt.textContent = d.nama_dep;
+            namaDepSelect.appendChild(opt);
+        }
+    });
+
+    function populateJabatan(namaDep, preselectId) {
+        jabatanSelect.innerHTML = '';
+        var placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = namaDep ? '-- Pilih Jabatan --' : '-- Pilih Departemen dulu --';
+        jabatanSelect.appendChild(placeholder);
+
+        if (!namaDep) return;
+
+        departments.filter(function (d) { return d.nama_dep === namaDep; }).forEach(function (d) {
+            var opt = document.createElement('option');
+            opt.value = d.id;
+            opt.textContent = d.nama_jbt;
+            if (preselectId && parseInt(preselectId) === d.id) {
+                opt.selected = true;
+            }
+            jabatanSelect.appendChild(opt);
+        });
+    }
+
+    namaDepSelect.addEventListener('change', function () {
+        populateJabatan(this.value, null);
+    });
+
+    // preselect saat edit
+    if (selectedDepartmentId) {
+        var current = departments.find(function (d) { return d.id === selectedDepartmentId; });
+        if (current) {
+            namaDepSelect.value = current.nama_dep;
+            populateJabatan(current.nama_dep, selectedDepartmentId);
+        }
+    }
+})();
+</script>
 @endsection
