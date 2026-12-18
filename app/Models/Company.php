@@ -24,11 +24,6 @@ class Company extends Model
         'is_active' => 'boolean',
     ];
 
-    public function departments()
-    {
-        return $this->hasMany(Department::class, 'company_id');
-    }
-
     public function users()
     {
         return $this->hasMany(User::class, 'company_id');

@@ -38,7 +38,7 @@
             <tr><th>Email</th><td>{{ Auth::user()->email }}</td></tr>
             <tr><th>Jabatan</th><td>{{ Auth::user()->JabatanKry ?? '-' }}</td></tr>
             <tr><th>Perusahaan</th><td>{{ Auth::user()->company->NamaPrsh ?? '-' }}</td></tr>
-            <tr><th>Departemen</th><td>{{ Auth::user()->department->name ?? '-' }}</td></tr>
+            <tr><th>Departemen</th><td>{{ Auth::user()->department->nama_dep ?? '-' }}</td></tr>
             <tr><th>Wilker</th><td>{{ Auth::user()->wilker->name ?? '-' }}</td></tr>
             <tr><th>Unit Kerja</th><td>{{ Auth::user()->unitKerja->name ?? '-' }}</td></tr>
             <tr><th>Status Admin</th><td>{{ Auth::user()->is_admin ? 'Ya' : 'Tidak' }}</td></tr>

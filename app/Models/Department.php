@@ -11,14 +11,16 @@ class Department extends Model
 
     protected $table = 'a02_departments';
 
-    protected $fillable = ['company_id', 'name', 'code', 'is_active'];
-
-    protected $casts = ['is_active' => 'boolean'];
-
-    public function company()
-    {
-        return $this->belongsTo(Company::class, 'company_id');
-    }
+    protected $fillable = [
+        'id_kode',
+        'kode_dep',
+        'nama_dep',
+        'singkatan_dep',
+        'nama_jbt',
+        'singkatan_jbt',
+        'created_by',
+        'updated_by',
+    ];
 
     public function users()
     {

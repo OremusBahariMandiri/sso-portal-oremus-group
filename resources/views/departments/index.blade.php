@@ -14,8 +14,9 @@
                     <th style="width:50px">No</th>
                     <th>Kode</th>
                     <th>Nama Departemen</th>
-                    <th>Perusahaan</th>
-                    <th>Status</th>
+                    <th>Singkatan</th>
+                    <th>Nama Jabatan</th>
+                    <th>Singkatan Jabatan</th>
                     <th class="text-end">Aksi</th>
                 </tr>
             </thead>
@@ -23,12 +24,11 @@
                 @forelse ($departments as $dept)
                 <tr>
                     <td>{{ $departments->firstItem() + $loop->index }}</td>
-                    <td>{{ $dept->code }}</td>
-                    <td>{{ $dept->name }}</td>
-                    <td>{{ $dept->company->NamaPrsh ?? '-' }}</td>
-                    <td>
-                        <span class="chip {{ $dept->is_active ? 'chip-success' : 'chip-muted' }}">{{ $dept->is_active ? 'Aktif' : 'Nonaktif' }}</span>
-                    </td>
+                    <td>{{ $dept->kode_dep }}</td>
+                    <td>{{ $dept->nama_dep }}</td>
+                    <td>{{ $dept->singkatan_dep ?? '-' }}</td>
+                    <td>{{ $dept->nama_jbt }}</td>
+                    <td>{{ $dept->singkatan_jbt ?? '-' }}</td>
                     <td class="text-end">
                         <a href="{{ route('departments.edit', $dept) }}" class="btn btn-sm btn-outline-secondary">Ubah</a>
                         <form action="{{ route('departments.destroy', $dept) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus departemen ini?')">
@@ -38,7 +38,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="text-center text-muted">Belum ada data departemen.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted">Belum ada data departemen.</td></tr>
                 @endforelse
             </tbody>
         </table>
