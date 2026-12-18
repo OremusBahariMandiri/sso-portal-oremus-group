@@ -34,7 +34,7 @@ class UserController extends Controller
         return view('users.form', [
             'userItem' => new User(),
             'companies' => Company::orderBy('NamaPrsh')->get(),
-            'departments' => Department::orderBy('name')->get(),
+            'departments' => Department::orderBy('nama_dep')->get(),
             'wilker' => Wilker::orderBy('name')->get(),
             'unitKerjaList' => UnitKerja::orderBy('name')->get(),
         ]);
@@ -54,7 +54,7 @@ class UserController extends Controller
         return view('users.form', [
             'userItem' => $user,
             'companies' => Company::orderBy('NamaPrsh')->get(),
-            'departments' => Department::orderBy('name')->get(),
+            'departments' => Department::orderBy('nama_dep')->get(),
             'wilker' => Wilker::orderBy('name')->get(),
             'unitKerjaList' => UnitKerja::orderBy('name')->get(),
         ]);

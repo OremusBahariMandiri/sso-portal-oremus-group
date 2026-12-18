@@ -8,30 +8,29 @@
     @if ($department->exists) @method('PUT') @endif
 
     <div class="row g-3">
-        <div class="col-md-6">
-            <label class="form-label">Perusahaan</label>
-            <select name="company_id" class="form-select" required>
-                <option value="">-- Pilih Perusahaan --</option>
-                @foreach ($companies as $c)
-                    <option value="{{ $c->id }}" {{ old('company_id', $department->company_id) == $c->id ? 'selected' : '' }}>
-                        {{ $c->NamaPrsh }}
-                    </option>
-                @endforeach
-            </select>
+        <div class="col-md-4">
+            <label class="form-label">ID Kode</label>
+            <input type="text" name="id_kode" class="form-control" value="{{ old('id_kode', $department->id_kode) }}">
         </div>
-        <div class="col-md-3">
-            <label class="form-label">Kode</label>
-            <input type="text" name="code" class="form-control" value="{{ old('code', $department->code) }}" required>
+        <div class="col-md-4">
+            <label class="form-label">Kode Departemen</label>
+            <input type="text" name="kode_dep" class="form-control" value="{{ old('kode_dep', $department->kode_dep) }}" required>
         </div>
-        <div class="col-md-3 d-flex align-items-end">
-            <div class="form-check">
-                <input type="checkbox" name="is_active" value="1" class="form-check-input" id="is_active" {{ old('is_active', $department->is_active ?? true) ? 'checked' : '' }}>
-                <label class="form-check-label" for="is_active">Aktif</label>
-            </div>
+        <div class="col-md-4">
+            <label class="form-label">Singkatan Departemen</label>
+            <input type="text" name="singkatan_dep" class="form-control" value="{{ old('singkatan_dep', $department->singkatan_dep) }}">
         </div>
         <div class="col-md-12">
             <label class="form-label">Nama Departemen</label>
-            <input type="text" name="name" class="form-control" value="{{ old('name', $department->name) }}" required>
+            <input type="text" name="nama_dep" class="form-control" value="{{ old('nama_dep', $department->nama_dep) }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Nama Jabatan</label>
+            <input type="text" name="nama_jbt" class="form-control" value="{{ old('nama_jbt', $department->nama_jbt) }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Singkatan Jabatan</label>
+            <input type="text" name="singkatan_jbt" class="form-control" value="{{ old('singkatan_jbt', $department->singkatan_jbt) }}">
         </div>
     </div>
 
