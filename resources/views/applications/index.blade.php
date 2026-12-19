@@ -14,8 +14,7 @@
                     <th style="width:50px">No</th>
                     <th>Kode</th>
                     <th>Nama Aplikasi</th>
-                    <th>Base URL</th>
-                    <th>DB Host</th>
+                    <th>Environment</th>
                     <th>Status</th>
                     <th class="text-end">Aksi</th>
                 </tr>
@@ -26,8 +25,18 @@
                     <td>{{ $applications->firstItem() + $loop->index }}</td>
                     <td>{{ $app->code }}</td>
                     <td>{{ $app->name }}</td>
-                    <td><a href="{{ $app->base_url }}" target="_blank">{{ $app->base_url }}</a></td>
-                    <td>{{ $app->db_host }}</td>
+                    <td>
+                        @forelse ($app->sortedEnvironments() as $env)
+                            <div class="mb-1">
+                                <span class="chip {{ $env->is_active ? 'chip-success' : 'chip-muted' }}">{{ $env->label() }}{{ $env->is_active ? '' : ' (nonaktif)' }}</span>
+                                @foreach ($env->baseUrls() as $url)
+                                    <a href="{{ $url }}" target="_blank" class="ms-1">{{ $url }}</a>@if (! $loop->last)<br>@endif
+                                @endforeach
+                            </div>
+                        @empty
+                            <span class="text-muted">Belum dikonfigurasi</span>
+                        @endforelse
+                    </td>
                     <td>
                         <span class="chip {{ $app->is_active ? 'chip-success' : 'chip-muted' }}">{{ $app->is_active ? 'Aktif' : 'Nonaktif' }}</span>
                     </td>
@@ -40,7 +49,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="7" class="text-center text-muted">Belum ada aplikasi terdaftar.</td></tr>
+                <tr><td colspan="6" class="text-center text-muted">Belum ada aplikasi terdaftar.</td></tr>
                 @endforelse
             </tbody>
         </table>

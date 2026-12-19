@@ -19,9 +19,24 @@
                 <div class="app-icon"><i class="bi {{ $app->icon ?: 'bi-grid-1x2' }}"></i></div>
                 <h6 class="app-name">{{ $app->name }}</h6>
                 <span class="chip chip-success mb-3">Akses Aktif</span>
-                <a href="{{ route('apps.launch', $app) }}" class="btn btn-primary w-100 mt-auto">
-                    Buka Aplikasi <i class="bi bi-arrow-up-right ms-1"></i>
-                </a>
+                <div class="w-100 mt-auto">
+                    @if ($app->activeEnvironment('production'))
+                        <a href="{{ route('apps.launch', $app) }}" class="btn btn-primary w-100">
+                            Buka Aplikasi <i class="bi bi-arrow-up-right ms-1"></i>
+                        </a>
+                    @endif
+                    {{-- Selain production hanya untuk admin --}}
+                    @if (Auth::user()->is_admin)
+                        @foreach ($app->sortedEnvironments()->where('is_active', true)->reject->isProduction() as $env)
+                            @foreach ($env->baseUrls() as $url)
+                                <a href="{{ route('apps.launch', [$app, $env->environment] + ($loop->first ? [] : ['url' => $url])) }}" class="btn btn-sm btn-outline-secondary w-100 mt-2 text-break">
+                                    {{ $env->label() }} <i class="bi bi-arrow-up-right ms-1"></i>
+                                    @if ($loop->count > 1)<small class="d-block">{{ preg_replace('#^https?://#', '', $url) }}</small>@endif
+                                </a>
+                            @endforeach
+                        @endforeach
+                    @endif
+                </div>
             </div>
         </div>
         @endforeach

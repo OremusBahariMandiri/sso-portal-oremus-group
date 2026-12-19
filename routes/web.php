@@ -20,7 +20,7 @@ Route::post('/logout', [LoginController::class, 'logout'])
 Route::middleware('auth')->group(function () {
     // Bisa diakses semua user yang login (admin maupun non-admin)
     Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
-    Route::get('/apps/{application}/launch', [App\Http\Controllers\AppLaunchController::class, 'launch'])->name('apps.launch');
+    Route::get('/apps/{application}/launch/{environment?}', [App\Http\Controllers\AppLaunchController::class, 'launch'])->name('apps.launch');
 
     // Khusus admin
     Route::middleware('admin')->group(function () {
