@@ -4,8 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Collection;
 
 class Application extends Model
 {
@@ -13,17 +12,10 @@ class Application extends Model
 
     protected $table = 'a05_applications';
 
-    protected $fillable = [
-        'name', 'code', 'base_url', 'callback_path', 'icon',
-        'db_connection', 'db_host', 'db_port', 'db_database',
-        'db_username', 'db_password', 'db_table', 'db_identity_column',
-        'secret_key', 'is_active',
-    ];
+    protected $fillable = ['name', 'code', 'icon', 'is_active'];
 
     protected $casts = [
         'is_active' => 'boolean',
-        'db_password' => 'encrypted',
-        'secret_key' => 'encrypted',
     ];
 
     public function accesses()
@@ -31,42 +23,24 @@ class Application extends Model
         return $this->hasMany(UserApplicationAccess::class, 'application_id');
     }
 
-    /**
-     * Cek apakah NRK tertentu terdaftar di database aplikasi ini.
-     * Melakukan koneksi runtime ke DB aplikasi tujuan (bukan DB portal).
-     */
-    public function hasNrk(string $nrk): bool
+    public function environments()
     {
-        if (!$this->db_host || !$this->db_database) {
-            return false;
-        }
+        return $this->hasMany(ApplicationEnvironment::class, 'application_id');
+    }
 
-        $connectionName = 'app_check_' . $this->id;
+    /** Konfigurasi aktif untuk satu environment, atau null kalau tidak ada. */
+    public function activeEnvironment(string $environment): ?ApplicationEnvironment
+    {
+        return $this->environments->first(
+            fn ($env) => $env->is_active && $env->environment === $environment
+        );
+    }
 
-        config([
-            "database.connections.{$connectionName}" => [
-                'driver' => $this->db_connection ?: 'mysql',
-                'host' => $this->db_host,
-                'port' => $this->db_port ?: 3306,
-                'database' => $this->db_database,
-                'username' => $this->db_username,
-                'password' => $this->db_password,
-                'charset' => 'utf8mb4',
-                'collation' => 'utf8mb4_unicode_ci',
-            ],
-        ]);
+    /** Semua environment yang dikonfigurasi, urut sesuai config/sso.php. */
+    public function sortedEnvironments(): Collection
+    {
+        $order = array_flip(array_keys(config('sso.environments')));
 
-        try {
-            return DB::connection($connectionName)
-                ->table($this->db_table ?: 'users')
-                ->where($this->db_identity_column ?: 'nrk', $nrk)
-                ->exists();
-        } catch (\Throwable $e) {
-            Log::warning("Gagal cek akses aplikasi [{$this->code}] untuk NRK {$nrk}: " . $e->getMessage());
-            return false;
-        } finally {
-            DB::purge($connectionName);
-            DB::disconnect($connectionName);
-        }
+        return $this->environments->sortBy(fn ($env) => $order[$env->environment] ?? PHP_INT_MAX)->values();
     }
 }

@@ -3,30 +3,32 @@
 namespace App\Http\Controllers;
 
 use App\Models\Application;
-use App\Models\UserApplicationAccess;
+use App\Models\ApplicationEnvironment;
+use App\Services\ApplicationAccessService;
 use Illuminate\Http\Request;
 
 class AppLaunchController extends Controller
 {
     /**
      * Redirect user ke aplikasi tujuan, membawa payload bertanda tangan (HMAC),
-     * bukan password. Hanya jalan kalau user memang punya akses (NRK ketemu
-     * di DB aplikasi tsb, hasil pengecekan saat login).
+     * bukan password. Tanpa {environment}, yang dibuka adalah production.
+     * Parameter ?url= memilih salah satu base URL yang terdaftar.
+     * Aturan aksesnya ada di ApplicationAccessService::canLaunch().
      */
-    public function launch(Request $request, Application $application)
-    {
+    public function launch(
+        Request $request,
+        ApplicationAccessService $access,
+        Application $application,
+        string $environment = ApplicationEnvironment::PRODUCTION
+    ) {
         $user = $request->user();
+        $target = $application->activeEnvironment($environment);
 
-        if (! $user->is_admin) {
-            $access = UserApplicationAccess::where('user_id', $user->id)
-                ->where('application_id', $application->id)
-                ->where('has_access', true)
-                ->exists();
+        abort_if($target === null, 404, 'Environment aplikasi ini tidak tersedia.');
+        abort_unless($access->canLaunch($user, $target), 403, 'Anda tidak memiliki akses ke aplikasi ini.');
 
-            if (! $access) {
-                abort(403, 'Anda tidak memiliki akses ke aplikasi ini.');
-            }
-        }
+        $baseUrl = $target->resolveBaseUrl($request->string('url')->toString());
+        abort_if($baseUrl === null, 404, 'Base URL tersebut tidak terdaftar untuk aplikasi ini.');
 
         $payload = base64_encode(json_encode([
             'nrk' => $user->NrkKry,
@@ -38,11 +40,11 @@ class AppLaunchController extends Controller
             'jti' => (string) \Illuminate\Support\Str::uuid(),
         ]));
 
-        $secret = $application->secret_key ?: '';
+        $secret = $target->secret_key ?: '';
         $signature = hash_hmac('sha256', $payload, $secret);
 
-        $url = rtrim($application->base_url, '/')
-            . '/' . ltrim($application->callback_path ?: '/sso/callback', '/')
+        $url = rtrim($baseUrl, '/')
+            . '/' . ltrim($target->callback_path ?: '/sso/callback', '/')
             . '?data=' . urlencode($payload)
             . '&sig=' . $signature;
 
