@@ -66,14 +66,22 @@ class HomeApplicationsTest extends TestCase
         }
 
         $this->actingAs($user)->get('/home')->assertOk()
-            ->assertSeeInOrder(['PT Nomor 1', 'Bbb', 'Ccc', 'Aaa', 'PT Nomor 2', 'Eee', 'Ddd']);
+            ->assertSeeInOrder([
+                // Ringkasan lintas perusahaan: hanya yang bisa dibuka
+                'Aplikasi Sesuai Akses Anda', '3 aplikasi', 'Bbb', 'PT Nomor 1', 'Ccc', 'PT Nomor 1', 'Eee', 'PT Nomor 2',
+                // Panel per perusahaan tetap lengkap
+                'PT Nomor 1', 'Bbb', 'Ccc', 'Aaa', 'PT Nomor 2', 'Eee', 'Ddd',
+            ]);
+        $mine = strstr(strstr($this->get('/home')->getContent(), 'is-mine'), '</section>', true);
+        $this->assertStringNotContainsString('Aaa', $mine);
+        $this->assertStringNotContainsString('Ddd', $mine);
     }
 
     public function test_user_without_any_access_sees_explanation(): void
     {
         $this->application('Ditolak');
         $this->actingAs(User::factory()->create())->get('/home')->assertOk()
-            ->assertSee('Ditolak')->assertSee('NRK Anda belum terdaftar')->assertDontSee('Buka Aplikasi');
+            ->assertSee('Ditolak')->assertSee('NRK Anda belum terdaftar')->assertDontSee('Aplikasi Sesuai Akses Anda')->assertDontSee('Buka Aplikasi');
     }
 
     public function test_admin_can_open_every_configured_application(): void
@@ -81,7 +89,7 @@ class HomeApplicationsTest extends TestCase
         $this->application('HanyaDev', ['development']);
         $this->application('Kosong', []);
         $response = $this->actingAs(User::factory()->create(['is_admin' => true]))->get('/home')->assertOk()
-            ->assertSee(['HanyaDev', 'launch/development', 'Kosong']);
+            ->assertSee(['HanyaDev', 'launch/development', 'Kosong'])->assertDontSee('Aplikasi Sesuai Akses Anda');
         $this->assertSame(1, substr_count($response->getContent(), 'Tidak Ada Akses'));
     }
 }
