@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Application;
 use App\Models\ApplicationEnvironment;
 use App\Services\ApplicationAccessService;
@@ -47,6 +48,8 @@ class AppLaunchController extends Controller
             . '/' . ltrim($target->callback_path ?: '/sso/callback', '/')
             . '?data=' . urlencode($payload)
             . '&sig=' . $signature;
+
+        ActivityLog::record(ActivityLog::LAUNCH, $user, $target);
 
         return redirect()->away($url);
     }

@@ -15,16 +15,17 @@ class ApplicationEnvironment extends Model
     protected $fillable = [
         'application_id', 'environment', 'base_url', 'extra_base_urls', 'callback_path',
         'db_connection', 'db_host', 'db_port', 'db_database',
-        'db_username', 'db_password', 'db_table', 'db_identity_column',
+        'db_username', 'db_password', 'db_table', 'db_identity_column', 'extra_db_connections',
         'secret_key', 'is_active',
     ];
 
-    protected $hidden = ['db_password', 'secret_key'];
+    protected $hidden = ['db_password', 'secret_key', 'extra_db_connections'];
 
     protected $casts = [
         'is_active' => 'boolean',
         'extra_base_urls' => 'array',
         'db_password' => 'encrypted',
+        'extra_db_connections' => 'encrypted:array',
         'secret_key' => 'encrypted',
     ];
 

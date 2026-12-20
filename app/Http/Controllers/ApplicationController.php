@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Application;
+use App\Models\Company;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -14,17 +16,32 @@ class ApplicationController extends Controller
     /** Isian yang menandakan sebuah environment memang sedang dikonfigurasi. */
     private const ENVIRONMENT_MARKERS = [
         'is_active', 'base_url', 'extra_base_urls', 'db_host', 'db_database', 'db_username', 'db_password', 'secret_key',
+        'extra_db_connections',
+    ];
+
+    /** Aturan tiap koneksi database tambahan; {path} diganti path barisnya. */
+    private const EXTRA_DB_RULES = [
+        'id' => 'nullable|string|max:36',
+        'name' => 'required|string|max:100|distinct:ignore_case',
+        'db_connection' => 'required|in:mysql,pgsql,sqlite',
+        'db_host' => 'nullable|required_unless:{path}.db_connection,sqlite|string|max:255',
+        'db_port' => 'nullable|string|max:10',
+        'db_database' => 'required|string|max:255',
+        'db_username' => 'nullable|string|max:255',
+        'db_password' => 'nullable|string|max:255',
+        'db_table' => 'nullable|string|max:255',
+        'db_identity_column' => 'nullable|string|max:255',
     ];
 
     public function index()
     {
-        $applications = Application::with('environments')->orderBy('code')->paginate(15);
+        $applications = Application::with(['environments', 'company'])->orderBy('code')->paginate(15);
         return view('applications.index', compact('applications'));
     }
 
     public function create()
     {
-        return view('applications.form', ['item' => new Application()]);
+        return view('applications.form', ['item' => new Application(), 'companies' => Company::orderBy('NamaPrsh')->get()]);
     }
 
     public function store(Request $request)
@@ -36,7 +53,7 @@ class ApplicationController extends Controller
 
     public function edit(Application $application)
     {
-        return view('applications.form', ['item' => $application]);
+        return view('applications.form', ['item' => $application, 'companies' => Company::orderBy('NamaPrsh')->get()]);
     }
 
     public function update(Request $request, Application $application)
@@ -49,6 +66,8 @@ class ApplicationController extends Controller
     public function destroy(Application $application)
     {
         $application->delete();
+        $this->deleteImage($application->image_path);
+
         return redirect()->route('applications.index')->with('status', 'Aplikasi berhasil dihapus.');
     }
 
@@ -57,12 +76,27 @@ class ApplicationController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'code' => ['required', 'string', 'max:255', Rule::unique('a05_applications', 'code')->ignore($application->id)],
+            'company_id' => 'nullable|exists:a01_companies,id',
             'icon' => 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:png,jpg,jpeg,webp|max:2048',
+            'remove_image' => 'boolean',
             'is_active' => 'boolean',
         ]);
+        unset($data['image'], $data['remove_image']);
         $data['is_active'] = $request->boolean('is_active');
 
         $environments = $this->validatedEnvironments($request, $application);
+
+        $oldImage = $application->image_path;
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('applications', 'public');
+            if (! $path) {
+                throw ValidationException::withMessages(['image' => 'Gambar gagal disimpan. Coba lagi.']);
+            }
+            $data['image_path'] = $path;
+        } elseif ($request->boolean('remove_image')) {
+            $data['image_path'] = null;
+        }
 
         DB::transaction(function () use ($application, $data, $environments) {
             $application->fill($data)->save();
@@ -71,6 +105,17 @@ class ApplicationController extends Controller
                 $application->environments()->updateOrCreate(['environment' => $key], $values);
             }
         });
+
+        if ($oldImage !== $application->image_path) {
+            $this->deleteImage($oldImage);
+        }
+    }
+
+    private function deleteImage(?string $path): void
+    {
+        if ($path) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     /**
@@ -118,6 +163,14 @@ class ApplicationController extends Controller
                 'secret_key' => 'nullable|string',
                 'is_active' => 'boolean',
             ];
+            if (in_array($key, config('sso.multiple_databases'), true)) {
+                $fields['extra_db_connections'] = 'nullable|array|max:20';
+                foreach (self::EXTRA_DB_RULES as $field => $rule) {
+                    $path = "environments.{$key}.extra_db_connections.*";
+                    $rules["{$path}.{$field}"] = str_replace('{path}', $path, $rule);
+                    $attributes["{$path}.{$field}"] = str_replace('_', ' ', $field) . " (koneksi tambahan {$labels[$key]})";
+                }
+            }
             foreach ($fields as $field => $rule) {
                 $rules["environments.{$key}.{$field}"] = $rule;
                 $attributes["environments.{$key}.{$field}"] = str_replace('_', ' ', $field) . " ({$labels[$key]})";
@@ -141,6 +194,13 @@ class ApplicationController extends Controller
                 unset($values['extra_base_urls']);
             } elseif (array_key_exists('extra_base_urls', $values)) {
                 $values['extra_base_urls'] = $this->parseExtraUrls($key, $values['extra_base_urls'], $values['base_url']);
+            }
+
+            if (array_key_exists('extra_db_connections', $values)) {
+                $values['extra_db_connections'] = $this->extraDbConnections(
+                    $values['extra_db_connections'] ?? [],
+                    $existing->get($key)?->extra_db_connections ?? []
+                );
             }
 
             // Kosong berarti tidak diubah
@@ -168,6 +228,34 @@ class ApplicationController extends Controller
         }
 
         return $result;
+    }
+
+    /**
+     * Rapikan koneksi tambahan sebelum disimpan. Password kosong berarti tetap
+     * memakai password lama dari koneksi dengan id yang sama.
+     */
+    private function extraDbConnections(array $connections, array $existing): ?array
+    {
+        $existing = array_column($existing, null, 'id');
+
+        $result = array_map(function (array $connection) use ($existing) {
+            $old = $existing[$connection['id'] ?? ''] ?? null;
+
+            return [
+                'id' => $old['id'] ?? (string) Str::uuid(),
+                'name' => $connection['name'],
+                'db_connection' => $connection['db_connection'],
+                'db_host' => $connection['db_host'] ?? null,
+                'db_port' => $connection['db_port'] ?? null,
+                'db_database' => $connection['db_database'],
+                'db_username' => $connection['db_username'] ?? null,
+                'db_password' => $connection['db_password'] ?? $old['db_password'] ?? null,
+                'db_table' => ($connection['db_table'] ?? null) ?: 'users',
+                'db_identity_column' => ($connection['db_identity_column'] ?? null) ?: 'nrk',
+            ];
+        }, array_values($connections));
+
+        return $result ?: null;
     }
 
     /** Satu URL per baris menjadi array, tanpa duplikat dan tanpa URL utama. */

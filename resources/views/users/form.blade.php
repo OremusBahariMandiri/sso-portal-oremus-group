@@ -79,6 +79,14 @@
                 <label class="form-check-label" for="is_active">Aktif</label>
             </div>
         </div>
+        <div class="col-md-3">
+            <div class="form-check mt-4">
+                <input type="hidden" name="is_new_user" value="0">
+                <input type="checkbox" name="is_new_user" value="1" class="form-check-input" id="is_new_user" {{ old('is_new_user', $userItem->exists ? $userItem->needsSetup() : true) ? 'checked' : '' }}>
+                <label class="form-check-label" for="is_new_user">User Baru</label>
+                <div class="form-text">Wajib ganti password dan isi email saat login. Tidak berlaku untuk admin.</div>
+            </div>
+        </div>
     </div>
 
     <div class="mt-4">

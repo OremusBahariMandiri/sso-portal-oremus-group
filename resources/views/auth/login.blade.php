@@ -1,47 +1,54 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="auth-wrapper">
-    <div class="auth-panel">
-        <div class="panel-brand"><span class="dot"></span> Oremus SSO</div>
-        <h2>Satu akun untuk semua aplikasi Oremus Group.</h2>
-        <p class="mt-3">Masuk sekali di sini, akses semua aplikasi internal perusahaan Anda tanpa perlu login berulang.</p>
-    </div>
+{{-- Logo, tagline, dan ikon unit usaha sudah menjadi bagian dari gambar background (layar 1100px ke atas) --}}
+<main class="login-page" style="--login-background: url('{{ asset('images/background-login-sso.png') }}')">
+    {{-- Hanya layar di bawah 1100px; lazy supaya tidak diunduh saat disembunyikan --}}
+    <img class="login-scene" src="{{ asset('images/login-port.svg') }}" alt="" loading="lazy">
 
-    <div class="auth-form-side">
-        <div class="auth-form-inner">
-            <h3>Masuk ke akun Anda</h3>
-            <p class="subtitle">Gunakan NRK dan password perusahaan Anda.</p>
+    <div class="login-card">
+        <div class="login-card-header">
+            <div class="login-brand">
+                <img src="{{ asset('images/logo-obm.png') }}" alt="" width="1815" height="1548" loading="lazy">
+                <div>
+                    <div class="login-brand-name">OREMUS</div>
+                    <div class="login-brand-sub">GROUP</div>
+                </div>
+            </div>
+        </div>
 
-            <form method="POST" action="{{ route('login') }}">
-                @csrf
+        <h1>Welcome to<br>Oremus Group SSO</h1>
+        <p class="subtitle">Sign in to access all applications</p>
 
-                <div class="mb-3">
-                    <label for="NrkKry" class="form-label">NRK</label>
-                    <input id="NrkKry" type="text" class="form-control @error('NrkKry') is-invalid @enderror" name="NrkKry" value="{{ old('NrkKry') }}" required autocomplete="username" autofocus placeholder="Contoh: 1234567890">
+        <form method="POST" action="{{ route('login') }}">
+            @csrf
 
+            <div class="mb-3">
+                <label for="NrkKry" class="visually-hidden">Username (NRK)</label>
+                <div class="input-group @error('NrkKry') has-validation @enderror">
+                    <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                    <input id="NrkKry" type="text" class="form-control @error('NrkKry') is-invalid @enderror" name="NrkKry" value="{{ old('NrkKry') }}" required autocomplete="username" autofocus placeholder="Username (NRK)">
                     @error('NrkKry')
                         <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
                     @enderror
                 </div>
+            </div>
 
-                <div class="mb-3">
-                    <label for="password" class="form-label">Password</label>
-                    <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password" placeholder="••••••••">
-
+            <div class="mb-3">
+                <label for="password" class="visually-hidden">Password</label>
+                <div class="input-group @error('password') has-validation @enderror">
+                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                    <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password" placeholder="Password">
                     @error('password')
                         <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
                     @enderror
                 </div>
+            </div>
 
-                <div class="mb-4 form-check">
-                    <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-                    <label class="form-check-label" for="remember">Ingat saya</label>
-                </div>
+            <button type="submit" class="btn btn-primary w-100">Login <i class="bi bi-arrow-right ms-2"></i></button>
+        </form>
 
-                <button type="submit" class="btn btn-primary w-100 py-2">Masuk</button>
-            </form>
-        </div>
+        <p class="login-footnote"><i class="bi bi-shield-check me-1"></i> PT. Oremus Group &bull; Supported By IT Department &bull; 2026</p>
     </div>
-</div>
+</main>
 @endsection

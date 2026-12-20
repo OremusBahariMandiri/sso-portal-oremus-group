@@ -18,7 +18,7 @@
 </div>
 @endif
 
-<form method="POST" action="{{ $item->exists ? route('applications.update', $item) : route('applications.store') }}">
+<form method="POST" action="{{ $item->exists ? route('applications.update', $item) : route('applications.store') }}" enctype="multipart/form-data">
     @csrf
     @if ($item->exists) @method('PUT') @endif
 
@@ -36,6 +36,33 @@
             <div class="col-md-4">
                 <label class="form-label">Icon (opsional, nama bootstrap-icon)</label>
                 <input type="text" name="icon" class="form-control" value="{{ old('icon', $item->icon) }}" placeholder="laptop">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label" for="company_id">Perusahaan</label>
+                <select name="company_id" id="company_id" class="form-select @error('company_id') is-invalid @enderror">
+                    <option value="">-- Pilih --</option>
+                    @foreach ($companies as $company)
+                        <option value="{{ $company->id }}" @selected(old('company_id', $item->company_id) == $company->id)>{{ $company->NamaPrsh }}</option>
+                    @endforeach
+                </select>
+                <small class="text-muted">Aplikasi dikelompokkan per perusahaan di dashboard.</small>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="image">Gambar Aplikasi (opsional)</label>
+                <div class="d-flex gap-3 align-items-start">
+                    <img id="image-preview" class="app-image-preview" src="{{ $item->imageUrl() }}" alt="Gambar aplikasi" @if (! $item->imageUrl()) hidden @endif>
+                    <div class="flex-grow-1">
+                        <input type="file" name="image" id="image" class="form-control @error('image') is-invalid @enderror" accept="image/png,image/jpeg,image/webp">
+                        <small class="text-muted">PNG, JPG, atau WebP, maksimal 2 MB. Gunakan gambar persegi (1:1) supaya tampil utuh, rasio lain akan terpotong. Tanpa gambar, dashboard memakai icon.</small>
+                        @if ($item->image_path)
+                        <div class="form-check mt-1">
+                            <input type="checkbox" name="remove_image" value="1" class="form-check-input" id="remove_image">
+                            <label class="form-check-label" for="remove_image">Hapus gambar</label>
+                        </div>
+                        @endif
+                    </div>
+                </div>
             </div>
 
             <div class="col-md-12">
@@ -81,6 +108,13 @@
 </form>
 
 <script>
+    document.getElementById('image').addEventListener('change', function () {
+        if (! this.files[0]) return;
+        const preview = document.getElementById('image-preview');
+        preview.src = URL.createObjectURL(this.files[0]);
+        preview.hidden = false;
+    });
+
     // Secret dibuat di browser supaya admin bisa menyalinnya sebelum disimpan
     document.querySelectorAll('[data-generate-secret]').forEach(function (button) {
         button.addEventListener('click', function () {
@@ -88,6 +122,23 @@
             const input = document.getElementById(button.dataset.generateSecret);
             input.value = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
             input.select();
+        });
+    });
+
+    document.querySelectorAll('[data-db-connections]').forEach(function (container) {
+        const list = container.querySelector('[data-db-connection-list]');
+        let nextIndex = Number(container.dataset.nextIndex);
+
+        container.querySelector('[data-add-db-connection]').addEventListener('click', function () {
+            const html = container.querySelector('template').innerHTML.replaceAll('__INDEX__', nextIndex++);
+            list.insertAdjacentHTML('beforeend', html);
+            list.lastElementChild.querySelector('input:not([type=hidden])').focus();
+        });
+
+        list.addEventListener('click', function (event) {
+            if (event.target.closest('[data-remove-db-connection]') && confirm('Hapus koneksi ini? Baru berlaku setelah disimpan.')) {
+                event.target.closest('[data-db-connection]').remove();
+            }
         });
     });
 </script>

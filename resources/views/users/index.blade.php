@@ -27,6 +27,7 @@
                     <th>Perusahaan</th>
                     <th>Jabatan</th>
                     <th>Admin</th>
+                    <th>User Baru</th>
                     <th>Status</th>
                     <th class="text-end">Aksi</th>
                 </tr>
@@ -48,6 +49,13 @@
                         @endif
                     </td>
                     <td>
+                        @if($u->is_admin)
+                            <span class="text-muted">-</span>
+                        @else
+                            <span class="chip {{ $u->is_new_user ? 'chip-danger' : 'chip-muted' }}">{{ $u->is_new_user ? 'Ya' : 'Tidak' }}</span>
+                        @endif
+                    </td>
+                    <td>
                         <span class="chip {{ $u->is_active ? 'chip-success' : 'chip-muted' }}">{{ $u->is_active ? 'Aktif' : 'Nonaktif' }}</span>
                     </td>
                     <td class="text-end">
@@ -61,7 +69,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="9" class="text-center text-muted">Belum ada data user.</td></tr>
+                <tr><td colspan="10" class="text-center text-muted">Belum ada data user.</td></tr>
                 @endforelse
             </tbody>
         </table>

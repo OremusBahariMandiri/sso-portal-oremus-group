@@ -14,6 +14,7 @@
                     <th style="width:50px">No</th>
                     <th>Kode</th>
                     <th>Nama Aplikasi</th>
+                    <th>Perusahaan</th>
                     <th>Environment</th>
                     <th>Status</th>
                     <th class="text-end">Aksi</th>
@@ -24,7 +25,10 @@
                 <tr>
                     <td>{{ $applications->firstItem() + $loop->index }}</td>
                     <td>{{ $app->code }}</td>
-                    <td>{{ $app->name }}</td>
+                    <td>
+                        @if ($app->imageUrl())<img src="{{ $app->imageUrl() }}" alt="" class="app-thumb me-2" onerror="this.remove()">@endif{{ $app->name }}
+                    </td>
+                    <td>{{ $app->company->NamaPrsh ?? '-' }}</td>
                     <td>
                         @forelse ($app->sortedEnvironments() as $env)
                             <div class="mb-1">
@@ -49,7 +53,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="6" class="text-center text-muted">Belum ada aplikasi terdaftar.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted">Belum ada aplikasi terdaftar.</td></tr>
                 @endforelse
             </tbody>
         </table>

@@ -111,6 +111,7 @@ class UserController extends Controller
             'unit_kerja_id' => 'nullable|exists:a04_unit_kerja,id',
             'is_admin' => 'boolean',
             'is_active' => 'boolean',
+            'is_new_user' => 'sometimes|boolean',
         ]);
 
         $data['is_admin'] = $request->boolean('is_admin');
