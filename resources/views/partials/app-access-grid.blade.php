@@ -18,9 +18,28 @@
     @if ($launchableIds === [])
         <div class="alert alert-light border">NRK Anda belum terdaftar di aplikasi manapun. Hubungi admin aplikasi terkait jika merasa seharusnya punya akses.</div>
     @endif
-    @foreach (\App\Models\Application::groupByCompany($applications) as $companyId => $companyApps)
+    @php
+        $companies = \App\Models\Application::groupByCompany($applications);
+        // Admin bisa membuka semuanya, jadi ringkasan ini hanya akan mengulang daftar di bawahnya
+        $myApps = Auth::user()->is_admin ? collect() : $companies->flatten(1)->whereIn('id', $launchableIds);
+    @endphp
+    @if ($myApps->isNotEmpty())
+    <section class="company-panel is-mine mb-4">
+        <header class="company-panel-head">
+            <span class="company-panel-icon"><i class="bi bi-shield-check"></i></span>
+            <h5 class="company-panel-name">Aplikasi Sesuai Akses Anda</h5>
+            <span class="company-panel-count">{{ $myApps->count() }} aplikasi</span>
+        </header>
+        <div class="app-grid {{ $myApps->count() === 1 ? 'is-single' : '' }}">
+            @foreach ($myApps as $app)
+                @include('partials.app-tile', ['canOpen' => true, 'showCompany' => true])
+            @endforeach
+        </div>
+    </section>
+    @endif
+    @foreach ($companies as $companyId => $companyApps)
     <section class="company-panel {{ $loop->last ? 'mb-5' : 'mb-4' }}">
-    @if ($companyId || ! $loop->first)
+    @if ($companyId || ! $loop->first || $myApps->isNotEmpty())
         <header class="company-panel-head">
             <span class="company-panel-icon"><i class="bi bi-building"></i></span>
             <h5 class="company-panel-name">{{ $companyApps->first()->company->NamaPrsh ?? 'Lainnya' }}</h5>
@@ -34,30 +53,7 @@
         {{-- Yang bisa dibuka tampil lebih dulu; di dalamnya tetap urut nama --}}
         @foreach ($companyApps->sortBy(fn ($app) => in_array($app->id, $launchableIds) ? 0 : 1) as $app)
             @php($canOpen = in_array($app->id, $launchableIds))
-            <div class="app-tile {{ $canOpen ? '' : 'is-locked' }}" @unless ($canOpen) title="Anda belum punya akses ke aplikasi ini" @endunless>
-                @include('partials.app-cover')
-                <div class="app-body">
-                    <h6 class="app-name">{{ $app->name }}</h6>
-                    @if (! $canOpen)
-                        <div class="app-locked"><i class="bi bi-lock-fill"></i> Tidak Ada Akses</div>
-                    @elseif ($app->activeEnvironment('production'))
-                        <a href="{{ route('apps.launch', $app) }}" class="app-open stretched-link" aria-label="Buka Aplikasi {{ $app->name }}">
-                            Buka Aplikasi <span class="app-open-arrow"><i class="bi bi-arrow-right"></i></span>
-                        </a>
-                    @endif
-                    {{-- Selain production hanya untuk admin --}}
-                    @if (Auth::user()->is_admin)
-                        @foreach ($app->sortedEnvironments()->where('is_active', true)->reject->isProduction() as $env)
-                            @foreach ($env->baseUrls() as $url)
-                                <a href="{{ route('apps.launch', [$app, $env->environment] + ($loop->first ? [] : ['url' => $url])) }}" class="app-env btn btn-sm btn-outline-secondary w-100 mt-2 text-break">
-                                    {{ $env->label() }} <i class="bi bi-arrow-up-right ms-1"></i>
-                                    @if ($loop->count > 1)<small class="d-block">{{ preg_replace('#^https?://#', '', $url) }}</small>@endif
-                                </a>
-                            @endforeach
-                        @endforeach
-                    @endif
-                </div>
-            </div>
+            @include('partials.app-tile')
         @endforeach
     </div>
     </section>

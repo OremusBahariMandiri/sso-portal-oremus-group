@@ -664,6 +664,16 @@ $login-header-anchor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     font-size: 1.15rem;
 }
 
+// Ringkasan aplikasi yang bisa dibuka user, dari semua perusahaan
+.company-panel.is-mine {
+    border-color: rgba($green, .22);
+    background: linear-gradient(180deg, rgba($green, .08), rgba($green, 0) 130px) #fff;
+
+    .company-panel-icon { background-color: $green; color: $cream; }
+}
+
+.app-company { margin: -.2rem 0 .5rem; font-size: .78rem; line-height: 1.35; color: rgba($ink, .6); overflow-wrap: anywhere; }
+
 .app-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -759,6 +769,7 @@ $login-header-anchor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
         color: #fff;
     }
     .app-open-arrow, .app-tile:hover .app-open-arrow, .app-tile:focus-within .app-open-arrow { background-color: rgba(#fff, .18); color: #fff; }
+    .app-company { margin: -.6rem 0 .9rem; font-size: .88rem; }
     .app-env { width: auto !important; }
     .app-locked { margin-top: 0; }
 }
@@ -805,6 +816,7 @@ $login-header-anchor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
         .app-body { padding: .25rem .25rem .25rem 1rem; }
         .app-tile .app-name { font-size: 1.15rem; margin-bottom: .6rem; }
         .app-open { padding: .3rem .3rem .3rem .85rem; gap: .6rem; font-size: .82rem; }
+        .app-company { margin: -.4rem 0 .6rem; font-size: .78rem; }
         .app-locked { margin-top: 0; }
     }
 }
