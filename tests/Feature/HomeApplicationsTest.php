@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Application;
+use App\Models\Company;
 use App\Models\User;
 use App\Models\UserApplicationAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -50,6 +51,22 @@ class HomeApplicationsTest extends TestCase
             $response->assertDontSee(route('apps.launch', $app));
             $this->get("/apps/{$app->id}/launch")->assertStatus($app->is($devOnly) ? 404 : 403);
         }
+    }
+
+    public function test_granted_applications_come_first_within_their_company(): void
+    {
+        $user = User::factory()->create();
+        foreach (['1' => ['Aaa' => false, 'Ccc' => true, 'Bbb' => true], '2' => ['Ddd' => false, 'Eee' => true]] as $code => $apps) {
+            $company = Company::create(['IdKode' => $code, 'NamaPrsh' => "PT Nomor {$code}"]);
+            foreach ($apps as $name => $access) {
+                $app = $this->application($name);
+                $app->update(['company_id' => $company->id]);
+                UserApplicationAccess::create(['user_id' => $user->id, 'application_id' => $app->id, 'has_access' => $access]);
+            }
+        }
+
+        $this->actingAs($user)->get('/home')->assertOk()
+            ->assertSeeInOrder(['PT Nomor 1', 'Bbb', 'Ccc', 'Aaa', 'PT Nomor 2', 'Eee', 'Ddd']);
     }
 
     public function test_user_without_any_access_sees_explanation(): void
