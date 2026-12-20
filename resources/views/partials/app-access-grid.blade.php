@@ -1,7 +1,7 @@
 <div class="d-flex align-items-end justify-content-between gap-3 mb-4">
     <div>
-        <h4 class="mb-1">Aplikasi Anda</h4>
-        <div class="text-muted small">Pilih aplikasi untuk masuk tanpa login ulang.</div>
+        <h4 class="mb-1">Daftar Aplikasi</h4>
+        <div class="text-muted small">Silahkan memilih aplikasi yang ingin anda akses.</div>
     </div>
     @if ($applications->isNotEmpty())
         <span class="app-count"><i class="bi bi-grid-fill"></i> {{ count($launchableIds) < $applications->count() ? count($launchableIds).' dari '.$applications->count() : $applications->count() }} aplikasi</span>
