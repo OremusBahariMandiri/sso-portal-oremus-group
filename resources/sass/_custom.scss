@@ -42,9 +42,12 @@ a { transition: color .15s ease; }
     gap: .6rem;
 }
 
-.sidebar-brand .dot {
-    width: 10px; height: 10px; border-radius: 50%;
-    background-color: $bordo;
+.portal-icon {
+    width: 36px; height: 36px;
+    padding: 5px;
+    border-radius: .7rem;
+    background: linear-gradient(135deg, $bordo, #a01d31);
+    color: $cream;
     flex-shrink: 0;
 }
 
@@ -162,7 +165,11 @@ a { transition: color .15s ease; }
 }
 
 .topbar-toggle {
-    display: none;
+    display: inline-flex;
+    align-items: center;
+    padding: .1rem .35rem;
+    margin-left: -.35rem;
+    border-radius: $border-radius-sm;
     background: transparent;
     border: 0;
     font-size: 1.4rem;
@@ -177,8 +184,26 @@ a { transition: color .15s ease; }
 @media (max-width: 900px) {
     .sidebar { position: fixed; left: -280px; z-index: 1050; transition: left .2s ease; box-shadow: $box-shadow-lg; }
     .sidebar.is-open { left: 0; }
-    .topbar-toggle { display: inline-flex; align-items: center; }
     .content { padding: 1.25rem; }
+}
+
+// Sidebar ringkas: hanya ikon, namanya muncul sebagai tooltip
+@media (min-width: 901px) {
+    .sidebar { transition: width .2s ease; }
+
+    .sidebar-mini {
+        .sidebar { width: 76px; }
+        .sidebar-text { @include visually-hidden; }
+        .sidebar-brand { justify-content: center; padding-inline: 0; min-height: 69px; }
+        .sidebar-link { justify-content: center; padding-inline: 0; }
+        .sidebar-section-label { height: 1px; margin: .75rem .5rem; padding: 0; background-color: rgba($cream, .14); }
+        .sidebar-user { justify-content: center; padding-inline: 0; }
+        .sidebar-footer { padding-inline: .75rem; }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar { transition: none !important; }
 }
 
 // ---------------------------------------------------------
@@ -257,84 +282,135 @@ a { transition: color .15s ease; }
 .chip-muted   { background-color: rgba($ink, .07); color: rgba($ink, .55); }
 
 // ---------------------------------------------------------
-// LOGIN (split screen)
+// LOGIN (background penuh + card)
 // ---------------------------------------------------------
-.auth-wrapper {
+.login-page {
     min-height: 100vh;
     display: flex;
-}
-
-.auth-panel {
-    flex: 1;
-    background-color: $green-900;
-    color: $cream;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 4rem;
-    position: relative;
-    overflow: hidden;
-}
-
-.auth-panel::after {
-    content: '';
-    position: absolute;
-    width: 420px; height: 420px;
-    border-radius: 50%;
-    background-color: rgba($bordo, .35);
-    right: -140px;
-    bottom: -140px;
-}
-
-.auth-panel .panel-brand {
-    font-weight: 800;
-    font-size: 1.4rem;
-    margin-bottom: 2rem;
-    position: relative;
-    z-index: 1;
-    display: flex;
     align-items: center;
-    gap: .6rem;
+    justify-content: flex-end;
+    padding: 2rem 2.5vw;
+    // Rata kiri supaya logo dan ikon di gambar tidak terpotong
+    background: #04403c var(--login-background) left 30% / cover no-repeat;
 }
 
-.auth-panel .panel-brand .dot {
-    width: 11px; height: 11px; border-radius: 50%;
-    background-color: $bordo;
+.login-scene, .login-card-header { display: none; }
+
+.login-card {
+    width: clamp(330px, 27vw, 460px);
+    padding: clamp(1.75rem, 2.8vw, 3rem);
+    background-color: rgba(#fff, .97);
+    border-radius: 1.5rem;
+    box-shadow: $box-shadow-lg;
 }
 
-.auth-panel h2 {
-    color: $cream;
-    font-size: 2rem;
-    max-width: 420px;
-    position: relative;
-    z-index: 1;
+.login-card h1 { font-size: clamp(1.45rem, 2vw, 2.1rem); line-height: 1.15; margin-bottom: .6rem; }
+.login-card .subtitle { color: rgba($ink, .75); margin-bottom: 1.75rem; }
+
+.login-card .input-group-text {
+    background-color: #f7f3f1;
+    border-right: 0;
+    color: rgba($ink, .7);
+    font-size: 1.15rem;
+    padding-left: 1.1rem;
 }
 
-.auth-panel p {
-    color: rgba($cream, .65);
-    max-width: 380px;
-    position: relative;
-    z-index: 1;
+.login-card .input-group .form-control {
+    background-color: #f7f3f1;
+    border-left: 0;
+    padding-top: .75rem;
+    padding-bottom: .75rem;
 }
 
-.auth-form-side {
-    width: 460px;
-    flex-shrink: 0;
-    background-color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 3rem;
-}
+.login-card .form-check-input:not(:checked) { border-color: rgba($ink, .4); }
+.login-card .btn-primary { padding-top: .75rem; padding-bottom: .75rem; }
+.login-card .login-footnote { margin: 1.5rem 0 0; text-align: center; font-size: .8rem; color: rgba($ink, .65); }
 
-.auth-form-inner { width: 100%; max-width: 320px; }
+// Layar sempit: tanpa foto. Ilustrasi pelabuhan (images/login-port.svg) di
+// bawah, card dengan header berlogo di tengah.
+$login-wave-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 200' preserveAspectRatio='none'%3E%3Cpath fill='%238f1424' d='M0 0C200 20 330 150 600 165V0Z'/%3E%3Cpath fill='%2304403c' d='M130 0C300 15 400 125 600 138V0Z'/%3E%3C/svg%3E");
+$login-compass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='%2304403c' stroke-opacity='.13' stroke-width='2'%3E%3Ccircle cx='100' cy='100' r='92'/%3E%3Ccircle cx='100' cy='100' r='80' stroke-dasharray='2 8' stroke-width='6'/%3E%3Ccircle cx='100' cy='100' r='34'/%3E%3Cpath fill='%2304403c' fill-opacity='.08' d='M100 14l14 72 72 14-72 14-14 72-14-72-72-14 72-14Z'/%3E%3Cpath d='M100 100l38-38M100 100l38 38M100 100l-38 38M100 100l-38-38'/%3E%3C/svg%3E");
+$login-header-waves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 60' preserveAspectRatio='none'%3E%3Cpath fill='%238f1424' d='M0 22C90 -6 170 44 260 34S390 4 440 18V60H0Z'/%3E%3Cpath fill='%23fff' d='M0 34C90 6 170 54 260 44S390 16 440 30V60H0Z'/%3E%3C/svg%3E");
+$login-header-anchor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-opacity='.14' stroke-width='6' stroke-linecap='round'%3E%3Ccircle cx='50' cy='17' r='9'/%3E%3Cpath d='M50 26V90M32 40H68M12 58C14 80 32 90 50 90S86 80 88 58M4 66l8-9 10 7M96 66l-8-9-10 7'/%3E%3C/svg%3E");
 
-.auth-form-inner h3 { font-size: 1.4rem; margin-bottom: .25rem; }
-.auth-form-inner .subtitle { color: rgba($ink, .55); font-size: .875rem; margin-bottom: 2rem; }
+@media (max-width: 1099px) {
+    .login-page {
+        --scene-height: max(27.5vw, clamp(210px, 30vh, 340px));
+        position: relative;
+        overflow: hidden;
+        flex-direction: column;
+        justify-content: center;
+        // Ruang bawah supaya kapal terlihat di bawah card
+        padding: 1.5rem 1rem calc(var(--scene-height) * .62);
+        background:
+            $login-wave-top top right / max(55%, 260px) clamp(80px, 17vh, 180px) no-repeat,
+            $login-compass left -50px top 6vh / 220px no-repeat,
+            radial-gradient(ellipse at 60% 35%, transparent 15%, rgba(#f3f7f6, .95) 75%),
+            radial-gradient(circle, rgba(#04403c, .16) 1.3px, transparent 1.8px) center / 12px 12px,
+            linear-gradient(#fbf7f3, #e3eeee);
+    }
 
-@media (max-width: 860px) {
-    .auth-panel { display: none; }
-    .auth-form-side { width: 100%; padding: 2rem 1.5rem; }
+    .login-scene {
+        display: block;
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        height: var(--scene-height);
+        max-width: none;
+        transform: translateX(-50%);
+    }
+
+    .login-card {
+        position: relative;
+        width: 100%;
+        max-width: 420px;
+        padding: 0 1.75rem 1.5rem;
+        overflow: hidden;
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(#fff, .65), $box-shadow-lg;
+        text-align: center;
+    }
+    .login-card form { text-align: left; }
+    .login-card h1 { font-size: 1.45rem; }
+    .login-card .subtitle { margin-bottom: 1.25rem; }
+    .login-card .login-footnote { margin-top: 1.1rem; text-wrap: balance; }
+
+    .login-card-header {
+        display: flex;
+        justify-content: center;
+        margin: 0 -1.75rem .9rem;
+        padding: 1.5rem 1rem .25rem;
+        background:
+            $login-header-waves bottom 18px center / 100% 50px no-repeat,
+            linear-gradient(#fff, #fff) bottom / 100% 19px no-repeat,
+            $login-header-anchor right 1rem top .5rem / 38px no-repeat,
+            linear-gradient(120deg, #022b29, #0b5a54);
+    }
+
+    .login-brand {
+        display: flex;
+        align-items: center;
+        gap: .8rem;
+        padding: .7rem 1.2rem;
+        background-color: #fff;
+        border-radius: 1rem;
+        box-shadow: 0 10px 26px rgba($ink, .2);
+        text-align: left;
+    }
+    .login-brand img { width: auto; height: 54px; }
+    .login-brand-name { font-size: 1.45rem; font-weight: 800; line-height: 1; letter-spacing: .04em; color: #04403c; }
+    .login-brand-sub {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        margin-top: .3rem;
+        font-size: .8rem;
+        line-height: 1;
+        letter-spacing: .25em;
+        color: #6b6f70;
+
+        &::before, &::after { content: ''; flex: 1; height: 1px; background-color: currentColor; }
+    }
 }
 
 // ---------------------------------------------------------
@@ -355,36 +431,6 @@ a { transition: color .15s ease; }
 .stat-card.tone-cream  { border-left-color: mix($cream, $ink, 55%); }
 .stat-card.tone-dark   { border-left-color: $green-900; }
 
-.app-tile {
-    background-color: #fff;
-    border: 1px solid rgba($ink, .07);
-    border-radius: $border-radius-lg;
-    padding: 1.75rem 1.25rem;
-    text-align: center;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    box-shadow: $box-shadow-sm;
-    transition: transform .15s ease, box-shadow .15s ease;
-}
-
-.app-tile:hover { transform: translateY(-4px); box-shadow: $box-shadow; }
-.app-tile.is-denied { opacity: .55; box-shadow: none; }
-
-.app-tile .app-icon {
-    width: 52px; height: 52px;
-    border-radius: $border-radius;
-    background-color: rgba($bordo, .1);
-    color: $bordo;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.4rem;
-    margin: 0 auto 1rem;
-}
-
-.app-tile.is-denied .app-icon { background-color: rgba($ink, .07); color: rgba($ink, .4); }
-
-.app-tile h6 { font-weight: 600; margin-bottom: 1rem; }
-
 .section-label {
     text-transform: uppercase;
     font-size: .75rem;
@@ -402,13 +448,24 @@ a { transition: color .15s ease; }
     flex-direction: column;
 }
 
+// Melayang selebar konten dan tetap terlihat saat halaman digulir
 .plain-topbar {
-    background-color: #fff;
-    border-bottom: 1px solid rgba($ink, .07);
-    padding: 1rem 2rem;
+    position: sticky;
+    top: .75rem;
+    z-index: 1020;
+    width: calc(100% - 3rem);
+    max-width: calc(1200px - 3rem);
+    margin: .75rem auto 0;
+    padding: .65rem .75rem .65rem 1.25rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 1rem;
+    background-color: rgba(#fff, .88);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba($ink, .07);
+    border-radius: $border-radius-lg;
+    box-shadow: $box-shadow;
 }
 
 .plain-brand {
@@ -420,135 +477,346 @@ a { transition: color .15s ease; }
     gap: .55rem;
 }
 
-.plain-brand .dot {
-    width: 9px; height: 9px; border-radius: 50%;
-    background-color: $bordo;
-}
+.plain-brand img { height: 34px; }
 
 .plain-user {
     display: flex;
     align-items: center;
     gap: .6rem;
-    text-decoration: none;
+    padding: .3rem .85rem .3rem .3rem;
+    background-color: rgba($green, .06);
+    border: 1px solid transparent;
+    border-radius: $border-radius-pill;
     color: $ink;
     font-weight: 600;
     font-size: .9rem;
+    transition: background-color .15s ease, border-color .15s ease;
+
+    &:hover, &.show { background-color: #fff; border-color: rgba($ink, .14); }
+    &:focus-visible { outline: 3px solid rgba($bordo, .35); outline-offset: 2px; }
+    i { font-size: .75rem; color: rgba($ink, .55); transition: transform .2s ease; }
+    &.show i { transform: rotate(180deg); }
 }
 
 .plain-user .avatar {
-    width: 34px; height: 34px; border-radius: 50%;
-    background-color: $bordo;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, $bordo, #a01d31);
     color: #fff;
     display: flex; align-items: center; justify-content: center;
     font-weight: 700;
-    font-size: .8rem;
+    font-size: .85rem;
+    flex-shrink: 0;
+}
+
+.plain-user-name { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.plain-menu {
+    min-width: 250px;
+    margin-top: .6rem !important;
+    padding: .5rem;
+    background-color: #fff;
+    border-color: rgba($ink, .07);
+    border-radius: $border-radius;
+    box-shadow: $box-shadow-lg;
+
+    .dropdown-item { padding: .6rem .75rem; border-radius: $border-radius-sm; color: $ink; font-weight: 600; }
+    .dropdown-item:hover, .dropdown-item:focus { background-color: rgba($ink, .06); }
+    .is-logout { color: $bordo; }
+    .is-logout:hover, .is-logout:focus { background-color: rgba($bordo, .08); }
+}
+
+.plain-menu-head {
+    margin-bottom: .5rem;
+    padding: .6rem .75rem .85rem;
+    border-bottom: 1px solid rgba($ink, .08);
+    overflow-wrap: anywhere;
+
+    .name { font-weight: 700; color: $ink; line-height: 1.35; }
+    .meta { font-size: .8rem; color: rgba($ink, .65); }
+}
+
+// Halaman Profil
+.profile-data {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: .75rem 1rem;
+
+    dt { color: rgba($ink, .6); font-weight: 500; }
+    dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 }
 
 .plain-content {
     flex: 1;
-    max-width: 1100px;
+    max-width: 1200px;
     width: 100%;
     margin: 0 auto;
     padding: 2.5rem 1.5rem;
 }
 
 @media (max-width: 600px) {
-    .plain-topbar { padding: 1rem 1.25rem; }
+    .plain-topbar { width: calc(100% - 2.5rem); padding: .5rem .5rem .5rem .9rem; }
+    .plain-brand { white-space: nowrap; font-size: 1rem; }
+    .plain-user { padding-right: .7rem; }
+    .plain-user-name { display: none; }
     .plain-content { padding: 1.5rem 1.25rem; }
 }
 
 // ---------------------------------------------------------
-// WELCOME BANNER (dashboard user biasa)
+// WELCOME BANNER (dashboard admin & user biasa)
 // ---------------------------------------------------------
+// Mengikuti lebar banner, bukan layar: di admin sebagian lebar terpakai sidebar
+.welcome-wrap { container-type: inline-size; }
+
 .welcome-banner {
-    background-color: $green-900;
-    border-radius: $border-radius-lg;
-    padding: 1.75rem 2rem;
+    position: relative;
+    overflow: hidden;
     display: flex;
     align-items: center;
     gap: 1.25rem;
-    position: relative;
-    overflow: hidden;
+    min-height: 220px;
+    padding: 2rem 2.25rem;
+    background: linear-gradient(110deg, #fff 20%, #e3efee);
+    border: 1px solid rgba($ink, .07);
+    border-radius: 1.5rem;
+    box-shadow: $box-shadow;
 }
 
-.welcome-banner::after {
-    content: '';
+.welcome-scene {
     position: absolute;
-    width: 220px; height: 220px;
-    border-radius: 50%;
-    background-color: rgba($bordo, .35);
-    right: -70px;
-    top: -90px;
+    right: 0;
+    bottom: 0;
+    height: 92%;
+    // Memudar ke kiri supaya teks tetap terbaca
+    mask-image: linear-gradient(90deg, transparent 22%, #000 62%);
 }
 
 .welcome-avatar {
-    width: 56px; height: 56px;
-    border-radius: 50%;
-    background-color: $bordo;
+    width: 64px; height: 64px;
+    border-radius: 1.1rem;
+    background: linear-gradient(135deg, $bordo, #a01d31);
     color: #fff;
     display: flex; align-items: center; justify-content: center;
     font-weight: 700;
-    font-size: 1.3rem;
+    font-size: 1.6rem;
     flex-shrink: 0;
     position: relative;
-    z-index: 1;
+    box-shadow: 0 8px 20px rgba($bordo, .3);
 }
 
-.welcome-text { position: relative; z-index: 1; min-width: 0; }
-
-.welcome-greeting {
-    color: rgba($cream, .65);
-    font-size: .85rem;
-    font-weight: 500;
-    margin-bottom: .1rem;
-}
-
-.welcome-name {
-    color: $cream;
-    font-weight: 700;
-    margin-bottom: .6rem;
-}
-
-.welcome-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .35rem 1.25rem;
-}
+.welcome-text { position: relative; min-width: 0; max-width: 420px; }
+.welcome-greeting { color: rgba($ink, .65); font-weight: 500; }
+.welcome-name { font-size: 1.6rem; line-height: 1.2; margin-bottom: .6rem; }
+.welcome-meta { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; }
 
 .welcome-meta span {
-    color: rgba($cream, .75);
+    color: rgba($ink, .75);
     font-size: .82rem;
     display: inline-flex;
     align-items: center;
     gap: .4rem;
 }
 
-.welcome-meta i { color: rgba($cream, .5); }
+.welcome-meta i { color: $bordo; }
 
-@media (max-width: 576px) {
-    .welcome-banner { flex-direction: column; align-items: flex-start; text-align: left; }
+@container (max-width: 899px) {
+    .welcome-banner { align-items: flex-start; padding: 1.5rem 1.5rem max(135px, 29cqw); }
+    .welcome-scene { left: 50%; right: auto; height: max(130px, 28cqw); max-width: none; transform: translateX(-50%); mask-image: none; }
+    .welcome-avatar { width: 52px; height: 52px; font-size: 1.3rem; }
+    .welcome-name { font-size: 1.3rem; }
 }
 
 // ---------------------------------------------------------
-// APP TILE (versi rapi)
+// APP TILE
 // ---------------------------------------------------------
-.app-tile {
+.app-count {
+    flex-shrink: 0;
+    display: inline-flex;
     align-items: center;
-}
-
-.app-tile .app-name {
-    font-size: .95rem;
+    gap: .45rem;
+    padding: .45rem 1rem;
+    border-radius: $border-radius-pill;
+    background-color: $green;
+    color: $cream;
+    font-size: .8rem;
     font-weight: 600;
-    color: $ink;
-    margin-bottom: .5rem;
-    min-height: 1.3em;
 }
 
-.app-tile .chip { margin-top: 0; }
+.company-heading {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: 1rem;
 
-.denied-section {
-    padding-top: 1.5rem;
-    border-top: 1px solid rgba($ink, .08);
+    i { color: $bordo; }
+    &::after { content: ''; flex: 1; height: 1px; background-color: rgba($ink, .1); }
+}
+
+// Satu panel per perusahaan
+.company-panel {
+    padding: 1.5rem;
+    background-color: #fff;
+    border: 1px solid rgba($ink, .07);
+    border-radius: 1.5rem;
+    box-shadow: $box-shadow;
+}
+
+.company-panel-head { display: flex; align-items: center; gap: .85rem; margin-bottom: 1.25rem; }
+.company-panel-name { flex: 1; min-width: 0; margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.company-panel-count { flex-shrink: 0; font-size: .82rem; font-weight: 600; color: rgba($ink, .6); }
+
+.company-panel-icon {
+    width: 42px; height: 42px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    border-radius: .8rem;
+    background-color: rgba($bordo, .09);
+    color: $bordo;
+    font-size: 1.15rem;
+}
+
+.app-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.25rem;
+}
+
+.app-tile {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: .6rem;
+    background-color: mix($cream, #fff, 16%);
+    border: 1px solid rgba($ink, .06);
+    border-radius: $border-radius-lg;
+    transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease;
+
+    > .app-cover { border-radius: .9rem; }
+
+    &:hover, &:focus-within { transform: translateY(-4px); background-color: #fff; border-color: rgba($bordo, .25); box-shadow: $box-shadow-lg; }
+    &:hover .app-cover-image { transform: scale(1.04); }
+    &:hover .app-open-arrow, &:focus-within .app-open-arrow { background-color: $bordo; color: #fff; }
+}
+
+.app-cover {
+    position: relative;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 85% 10%, rgba($bordo, .85), transparent 45%),
+        linear-gradient(135deg, $green-900, #14625b);
+}
+
+.app-cover-icon {
+    width: 64px; height: 64px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(#fff, .25);
+    border-radius: 1.1rem;
+    background-color: rgba(#fff, .14);
+    color: #fff;
+    font-size: 1.7rem;
+}
+
+.app-cover-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    // Gambar 1:1 tampil utuh; rasio lain memenuhi kartu dan sisi yang berlebih terpotong
+    object-fit: cover;
+    background-color: #fff;
+    transition: transform .3s ease;
+}
+
+.app-body { flex: 1; display: flex; flex-direction: column; padding: 1rem .6rem .5rem; }
+.app-name { font-size: 1.05rem; font-weight: 700; color: $ink; margin-bottom: .35rem; overflow-wrap: anywhere; }
+
+.app-open {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-top: auto;
+    color: $bordo;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.app-open-arrow {
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: rgba($bordo, .1);
+    transition: background-color .2s ease, color .2s ease;
+}
+
+.is-single {
+    grid-template-columns: minmax(0, 1fr);
+
+    .app-tile { flex-direction: row; align-items: center; }
+    .app-tile > .app-cover { width: 210px; flex-shrink: 0; }
+    .app-body { align-items: flex-start; min-width: 0; padding: 1rem 2rem; }
+    .app-tile .app-name { font-size: 1.5rem; margin-bottom: .9rem; }
+    .app-open {
+        margin-top: 0;
+        padding: .4rem .4rem .4rem 1.25rem;
+        border-radius: $border-radius-pill;
+        background-color: $bordo;
+        color: #fff;
+    }
+    .app-open-arrow, .app-tile:hover .app-open-arrow, .app-tile:focus-within .app-open-arrow { background-color: rgba(#fff, .18); color: #fff; }
+    .app-env { width: auto !important; }
+}
+
+.app-tile:has(.app-open:focus-visible) { outline: 3px solid rgba($bordo, .45); outline-offset: 2px; }
+// Di atas stretched-link
+.app-env { position: relative; z-index: 2; }
+
+.denied-section { padding-top: 2rem; border-top: 1px solid rgba($ink, .08); }
+
+.app-denied {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 100%;
+    padding: .75rem;
+    background-color: rgba(#fff, .6);
+    border: 1px solid rgba($ink, .08);
+    border-radius: $border-radius;
+
+    .app-cover { width: 84px; flex-shrink: 0; border-radius: $border-radius-sm; filter: grayscale(1); opacity: .6; }
+    .app-cover-icon { width: 32px; height: 32px; border-radius: .5rem; font-size: .95rem; }
+    .app-name { font-size: .92rem; margin-bottom: .1rem; }
+}
+
+// Master Aplikasi
+.app-image-preview { width: 112px; aspect-ratio: 1; flex-shrink: 0; object-fit: cover; border: 1px solid rgba($ink, .12); border-radius: $border-radius-sm; background-color: #fff; }
+.app-thumb { width: 36px; height: 36px; object-fit: cover; border-radius: .3rem; }
+
+@media (max-width: 575px) {
+    .app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .company-panel { padding: 1rem; }
+    .app-tile { padding: .5rem; }
+    .app-body { padding: .75rem .35rem .35rem; }
+    .app-tile .app-name { font-size: .95rem; }
+    .app-open { font-size: .82rem; gap: .4rem; }
+    .app-open-arrow { width: 28px; height: 28px; }
+
+    .is-single {
+        grid-template-columns: minmax(0, 1fr);
+        .app-tile > .app-cover { width: 112px; }
+        .app-body { padding: .25rem .25rem .25rem 1rem; }
+        .app-tile .app-name { font-size: 1.15rem; margin-bottom: .6rem; }
+        .app-open { padding: .3rem .3rem .3rem .85rem; }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-tile, .app-tile * { transition: none !important; }
 }
 
 // ---------------------------------------------------------

@@ -17,7 +17,7 @@ class HomeController extends Controller
         if ($user->is_admin) {
             // Admin otomatis punya akses ke semua aplikasi aktif (lihat AppLaunchController),
             // jadi dashboardnya cukup menampilkan semua aplikasi aktif sebagai "dapat diakses".
-            $accessibleApps = Application::with('environments')
+            $accessibleApps = Application::with(['environments', 'company'])
                 ->where('is_active', true)
                 ->whereHas('environments', fn ($q) => $q->where('is_active', true))
                 ->orderBy('name')->get();
@@ -27,7 +27,7 @@ class HomeController extends Controller
         }
 
         // Non-admin: hanya production, jadi aplikasi yang belum punya production aktif tidak ditampilkan
-        $accessList = UserApplicationAccess::with('application.environments')
+        $accessList = UserApplicationAccess::with(['application.environments', 'application.company'])
             ->where('user_id', $user->id)
             ->whereHas('application', fn ($q) => $q->where('is_active', true))
             ->whereHas('application.environments', fn ($q) => $q

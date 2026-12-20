@@ -30,7 +30,16 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'is_new_user' => false,
         ];
+    }
+
+    /**
+     * User yang belum ganti password dan isi email.
+     */
+    public function newUser(): static
+    {
+        return $this->state(['is_new_user' => true, 'email' => null]);
     }
 
     /**

@@ -187,6 +187,51 @@ class ApplicationEnvironmentTest extends TestCase
         $this->assertSame(['http://localhost:8001'], $app->fresh()->activeEnvironment('development')->baseUrls());
     }
 
+    public function test_development_can_have_multiple_database_connections(): void
+    {
+        $this->actingAs($this->user(true));
+        $this->get('/applications/create')->assertOk()->assertSee('Tambah Koneksi Database');
+        $budi = ['id' => '', 'name' => 'Budi', 'db_connection' => 'mysql', 'db_host' => '10.0.0.1', 'db_database' => 'siska_budi', 'db_password' => 'pw-budi'];
+        $siti = ['id' => '', 'name' => 'Siti', 'db_connection' => 'sqlite', 'db_database' => '/tmp/siti.sqlite'];
+        $payload = ['code' => 'silap', 'name' => 'SILAP', 'is_active' => '1', 'environments' => [
+            'production' => ['base_url' => 'https://silap.test', 'is_active' => '1', 'extra_db_connections' => [$budi]],
+            'development' => ['base_url' => 'http://localhost:8001', 'is_active' => '1', 'extra_db_connections' => [$budi, 3 => $siti]],
+        ]];
+        $this->post('/applications', $payload)->assertSessionHasNoErrors();
+
+        $app = Application::firstOrFail();
+        $connections = fn () => $app->fresh()->activeEnvironment('development')->extra_db_connections;
+        $saved = $connections();
+        $this->assertNull($app->activeEnvironment('production')->extra_db_connections);
+        $this->assertSame(['Budi', 'Siti'], array_column($saved, 'name'));
+        $this->assertSame('nrk', $saved[0]['db_identity_column']);
+        $raw = \Illuminate\Support\Facades\DB::table('a07_application_environments')->where('environment', 'development')->value('extra_db_connections');
+        $this->assertStringNotContainsString('siska_budi', $raw);
+        $this->get("/applications/{$app->id}/edit")->assertOk()->assertSee('siska_budi')->assertDontSee('pw-budi');
+
+        // Password kosong dipertahankan walau urutan baris berubah; id asing tidak mewarisi password
+        $path = 'environments.development.extra_db_connections';
+        data_set($payload, $path, [
+            ['id' => 'asing', 'db_password' => ''] + $siti,
+            ['id' => $saved[0]['id'], 'db_password' => '', 'db_host' => '10.0.0.2'] + $budi,
+        ]);
+        $this->put("/applications/{$app->id}", $payload)->assertSessionHasNoErrors();
+        $this->assertNull($connections()[0]['db_password']);
+        $this->assertSame(['10.0.0.2', 'pw-budi'], [$connections()[1]['db_host'], $connections()[1]['db_password']]);
+
+        $before = $connections();
+        foreach ([['name' => ''], ['name' => 'siti'], ['db_host' => ''], ['db_database' => ''], ['db_connection' => 'oracle']] as $bad) {
+            data_set($payload, $path, [$siti, $bad + $budi]);
+            $this->put("/applications/{$app->id}", $payload)->assertSessionHasErrors("{$path}.1." . key($bad));
+        }
+        $this->get("/applications/{$app->id}/edit")->assertOk()->assertSee('is-invalid');
+        $this->assertSame($before, $connections());
+
+        data_set($payload, $path, '');
+        $this->put("/applications/{$app->id}", $payload)->assertSessionHasNoErrors();
+        $this->assertNull($connections());
+    }
+
     public function test_launch_and_login_only_accept_registered_base_urls(): void
     {
         $app = $this->application();

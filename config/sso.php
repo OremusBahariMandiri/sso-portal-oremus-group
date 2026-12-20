@@ -26,4 +26,17 @@ return [
 
     'multiple_urls' => ['development'],
 
+    /*
+    | Environment yang boleh punya lebih dari satu koneksi database, misalnya
+    | karena tiap developer memakai database sendiri.
+    */
+
+    'multiple_databases' => ['development'],
+
+    /*
+    | Zona waktu untuk tampilan. Database tetap menyimpan waktu dalam UTC.
+    */
+
+    'display_timezone' => 'Asia/Jakarta',
+
 ];

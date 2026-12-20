@@ -12,11 +12,34 @@ class Application extends Model
 
     protected $table = 'a05_applications';
 
-    protected $fillable = ['name', 'code', 'icon', 'is_active'];
+    protected $fillable = ['name', 'company_id', 'code', 'icon', 'image_path', 'is_active'];
 
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class, 'company_id');
+    }
+
+    /**
+     * Kelompokkan aplikasi per perusahaan, urut nama. Aplikasi tanpa
+     * perusahaan dikumpulkan di kelompok terakhir.
+     */
+    public static function groupByCompany(Collection $applications): Collection
+    {
+        return $applications
+            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
+            ->groupBy(fn ($app) => $app->company?->id ?? 0)
+            ->sortBy(fn ($apps) => [$apps->first()->company === null, mb_strtolower($apps->first()->company?->NamaPrsh ?? '')]);
+    }
+
+    /** Memakai asset(), bukan Storage::url(), supaya tidak bergantung pada APP_URL. */
+    public function imageUrl(): ?string
+    {
+        return $this->image_path ? asset('storage/'.$this->image_path) : null;
+    }
 
     public function accesses()
     {

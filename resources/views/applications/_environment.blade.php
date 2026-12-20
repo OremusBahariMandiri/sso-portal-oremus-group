@@ -19,11 +19,11 @@
     <div class="col-12">
         <label class="form-label" for="extra_base_urls-{{ $key }}">Base URL Tambahan (opsional, satu per baris)</label>
         <textarea name="environments[{{ $key }}][extra_base_urls]" id="extra_base_urls-{{ $key }}" class="form-control" rows="3" placeholder="http://localhost:8002&#10;https://dev-siskav2.oremus.id">{{ old("environments.{$key}.extra_base_urls", implode("\n", $env->extra_base_urls ?? [])) }}</textarea>
-        <small class="text-muted">Semua URL memakai callback path, database, dan secret key yang sama.</small>
+        <small class="text-muted">Semua URL memakai callback path dan secret key yang sama.</small>
     </div>
     @endif
 
-    <div class="col-12"><hr class="my-1"><strong>Koneksi Database</strong>
+    <div class="col-12"><hr class="my-1"><strong>Koneksi Database{{ in_array($key, config('sso.multiple_databases'), true) ? ' (utama)' : '' }}</strong>
         <small class="text-muted">{{ $key === 'production' ? 'Dipakai untuk cek NRK saat user login.' : 'Opsional. Cek NRK hanya dilakukan ke Production.' }}</small>
     </div>
     <div class="col-md-3">
@@ -62,6 +62,23 @@
         <label class="form-label" for="db_identity_column-{{ $key }}">Nama Kolom NRK di Tabel Tsb</label>
         <input type="text" name="environments[{{ $key }}][db_identity_column]" id="db_identity_column-{{ $key }}" class="form-control" value="{{ old("environments.{$key}.db_identity_column", $env->db_identity_column ?: 'nrk') }}">
     </div>
+
+    @if (in_array($key, config('sso.multiple_databases'), true))
+    @php($connections = old("environments.{$key}.extra_db_connections", $env->extra_db_connections) ?: [])
+    <div class="col-12" data-db-connections data-next-index="{{ $connections ? max(array_keys($connections)) + 1 : 0 }}">
+        {{-- Tetap terkirim saat semua koneksi dihapus --}}
+        <input type="hidden" name="environments[{{ $key }}][extra_db_connections]" value="">
+        <div data-db-connection-list>
+            @foreach ($connections as $index => $connection)
+                @include('applications._db_connection')
+            @endforeach
+        </div>
+        <template>
+            @include('applications._db_connection', ['index' => '__INDEX__', 'connection' => []])
+        </template>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-add-db-connection>+ Tambah Koneksi Database</button>
+    </div>
+    @endif
 
     <div class="col-12"><hr class="my-1">
         <label class="form-label" for="secret_key-{{ $key }}">Secret Key {{ $env->exists ? '(kosongkan jika tidak diubah)' : '' }}</label>
