@@ -641,16 +641,6 @@ $login-header-anchor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     font-weight: 600;
 }
 
-.company-heading {
-    display: flex;
-    align-items: center;
-    gap: .6rem;
-    margin-bottom: 1rem;
-
-    i { color: $bordo; }
-    &::after { content: ''; flex: 1; height: 1px; background-color: rgba($ink, .1); }
-}
-
 // Satu panel per perusahaan
 .company-panel {
     padding: 1.5rem;
@@ -770,28 +760,27 @@ $login-header-anchor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     }
     .app-open-arrow, .app-tile:hover .app-open-arrow, .app-tile:focus-within .app-open-arrow { background-color: rgba(#fff, .18); color: #fff; }
     .app-env { width: auto !important; }
+    .app-locked { margin-top: 0; }
 }
 
 .app-tile:has(.app-open:focus-visible) { outline: 3px solid rgba($bordo, .45); outline-offset: 2px; }
 // Di atas stretched-link
 .app-env { position: relative; z-index: 2; }
 
-.denied-section { padding-top: 2rem; border-top: 1px solid rgba($ink, .08); }
+// Tanpa akses: hanya bayangan, tidak bisa diklik
+.app-tile.is-locked {
+    background-color: transparent;
+    border-style: dashed;
+    border-color: rgba($ink, .16);
+    cursor: not-allowed;
 
-.app-denied {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    height: 100%;
-    padding: .75rem;
-    background-color: rgba(#fff, .6);
-    border: 1px solid rgba($ink, .08);
-    border-radius: $border-radius;
-
-    .app-cover { width: 84px; flex-shrink: 0; border-radius: $border-radius-sm; filter: grayscale(1); opacity: .6; }
-    .app-cover-icon { width: 32px; height: 32px; border-radius: .5rem; font-size: .95rem; }
-    .app-name { font-size: .92rem; margin-bottom: .1rem; }
+    &:hover { transform: none; box-shadow: none; }
+    &:hover .app-cover-image { transform: none; }
+    > .app-cover { filter: grayscale(1); opacity: .35; }
+    .app-name { color: rgba($ink, .6); }
 }
+
+.app-locked { margin-top: auto; min-height: 34px; display: flex; align-items: center; gap: .45rem; font-size: .85rem; color: rgba($ink, .6); }
 
 // Master Aplikasi
 .app-image-preview { width: 112px; aspect-ratio: 1; flex-shrink: 0; object-fit: cover; border: 1px solid rgba($ink, .12); border-radius: $border-radius-sm; background-color: #fff; }
@@ -805,6 +794,7 @@ $login-header-anchor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
     .app-tile .app-name { font-size: .95rem; }
     .app-open { font-size: .78rem; gap: .25rem; white-space: nowrap; }
     .app-open-arrow { width: 26px; height: 26px; }
+    .app-locked { min-height: 26px; font-size: .76rem; gap: .3rem; white-space: nowrap; }
 
     .is-single {
         grid-template-columns: minmax(0, 1fr);
@@ -812,6 +802,7 @@ $login-header-anchor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
         .app-body { padding: .25rem .25rem .25rem 1rem; }
         .app-tile .app-name { font-size: 1.15rem; margin-bottom: .6rem; }
         .app-open { padding: .3rem .3rem .3rem .85rem; gap: .6rem; font-size: .82rem; }
+        .app-locked { margin-top: 0; }
     }
 }
 
