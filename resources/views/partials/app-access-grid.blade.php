@@ -31,7 +31,8 @@
     @endif
     {{-- Satu aplikasi saja: kartu melebar supaya panelnya tidak kosong --}}
     <div class="app-grid {{ $companyApps->count() === 1 ? 'is-single' : '' }}">
-        @foreach ($companyApps as $app)
+        {{-- Yang bisa dibuka tampil lebih dulu; di dalamnya tetap urut nama --}}
+        @foreach ($companyApps->sortBy(fn ($app) => in_array($app->id, $launchableIds) ? 0 : 1) as $app)
             @php($canOpen = in_array($app->id, $launchableIds))
             <div class="app-tile {{ $canOpen ? '' : 'is-locked' }}" @unless ($canOpen) title="Anda belum punya akses ke aplikasi ini" @endunless>
                 @include('partials.app-cover')
