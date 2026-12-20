@@ -29,10 +29,10 @@ class ApplicationCompanyTest extends TestCase
 
     public function test_dashboard_groups_applications_by_company(): void
     {
-        $b = Company::create(['IdKode' => '1', 'NamaPrsh' => 'PT Beta']);
-        $a = Company::create(['IdKode' => '2', 'NamaPrsh' => 'PT Alfa']);
+        $b = Company::create(['IdKode' => '2', 'NamaPrsh' => 'PT Beta']);
+        $a = Company::create(['IdKode' => '10', 'NamaPrsh' => 'PT Alfa']);
         $apps = [$this->application('Umumku', null), $this->application('Zeta', $b), $this->application('Delta', $b), $this->application('Gamma', $a)];
-        $order = ['PT Alfa', 'Gamma', 'PT Beta', 'Delta', 'Zeta', 'Lainnya', 'Umumku'];
+        $order = ['PT Beta', 'Delta', 'Zeta', 'PT Alfa', 'Gamma', 'Lainnya', 'Umumku'];
 
         $this->actingAs(User::factory()->create(['NrkKry' => '1', 'is_admin' => true]))
             ->get('/home')->assertOk()->assertSee('login-port.svg')->assertSeeInOrder($order);

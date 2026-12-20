@@ -24,15 +24,20 @@ class Application extends Model
     }
 
     /**
-     * Kelompokkan aplikasi per perusahaan, urut nama. Aplikasi tanpa
-     * perusahaan dikumpulkan di kelompok terakhir.
+     * Kelompokkan aplikasi per perusahaan, urut kode perusahaan (2 sebelum 10)
+     * lalu nama aplikasi. Aplikasi tanpa perusahaan ada di kelompok terakhir.
      */
     public static function groupByCompany(Collection $applications): Collection
     {
         return $applications
             ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
             ->groupBy(fn ($app) => $app->company?->id ?? 0)
-            ->sortBy(fn ($apps) => [$apps->first()->company === null, mb_strtolower($apps->first()->company?->NamaPrsh ?? '')]);
+            ->sort(function ($a, $b) {
+                [$a, $b] = [$a->first()->company, $b->first()->company];
+
+                return ($a === null) <=> ($b === null)
+                    ?: strnatcasecmp($a?->IdKode ?? '', $b?->IdKode ?? '');
+            });
     }
 
     /** Memakai asset(), bukan Storage::url(), supaya tidak bergantung pada APP_URL. */
